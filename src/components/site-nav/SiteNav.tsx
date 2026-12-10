@@ -29,7 +29,7 @@ export function SiteNav({ className = "" }: { className?: string }) {
   const [mobile,setMobile]=useState(false);
   useEffect(()=>{const query=matchMedia("(max-width:800px)"),sync=()=>setMobile(query.matches);sync();query.addEventListener("change",sync);return()=>query.removeEventListener("change",sync);},[]);
   const menuFocus = useModalFocus<HTMLElement>(menuOpen);
-  const activeHref = pathname.startsWith("/projects") ? "/covers" : pathname === "/" ? "/" : ["/about", "/contacts", ...primary.map((item) => item.href).filter((href) => href !== "/")].find((href) => pathname.startsWith(href));
+  const activeHref = pathname.startsWith("/memes/") ? "/playground" : pathname.startsWith("/projects") ? "/covers" : pathname === "/" ? "/" : ["/about", "/contacts", ...primary.map((item) => item.href).filter((href) => href !== "/")].find((href) => pathname.startsWith(href));
 
   useEffect(() => setMenuOpen(false), [pathname]);
   useEffect(() => {
