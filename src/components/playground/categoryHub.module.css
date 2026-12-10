@@ -1,4 +1,4 @@
-.page{position:relative;min-height:100dvh;background:#080a09;color:#c9ba90;isolation:isolate;overflow-x:hidden}
+.page{position:relative;height:100dvh;overflow-y:auto;overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y;min-height:0;background:#080a09;color:#c9ba90;isolation:isolate;overflow-x:hidden}
 .ambient{position:absolute;inset:0;pointer-events:none;z-index:-1;background:radial-gradient(ellipse at 30% 50%,#9f542a12,transparent 50%),radial-gradient(ellipse at 78% 55%,#83996a12,transparent 45%)}
 .hub{max-width:1450px;margin:auto;padding:125px 6vw 45px;transition:opacity .45s,transform .6s}
 .header{display:flex;align-items:baseline;justify-content:space-between;gap:40px}

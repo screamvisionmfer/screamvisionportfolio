@@ -35,7 +35,7 @@
 .controls { position: absolute; z-index: 20; left: 50%; bottom: 25px; display: flex; gap: 22px; margin: 0; transform: translateX(-50%); text-transform: uppercase; font-size: 12px; font-weight: 700; letter-spacing: .1em; opacity: .46; }
 .controls span::before { content: "·"; padding-right: 8px; }
 .stage[data-preview="true"] > :not(.preview) { transition: opacity .7s ease, transform .9s cubic-bezier(.18,.78,.16,1); }
-.stage[data-preview="true"] > .world { opacity: .12; transform: scale(.94) !important; }
+.stage[data-preview="true"] > .world { opacity: .12; }
 .stage[data-preview="true"] > .hud, .stage[data-preview="true"] > .controls { opacity: 0; }
 .preview { --preview-accent: #fff; position: fixed; z-index: 10000; inset: 0; overflow: hidden; background: #080909; animation: previewIn .82s cubic-bezier(.18,.78,.16,1) both; }
 .preview::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(90deg, rgba(4,4,4,.48), transparent 24% 76%, rgba(4,4,4,.3)), linear-gradient(0deg, rgba(4,4,4,.4), transparent 28%); }
@@ -134,3 +134,18 @@
 .ambient::after{animation:none}
 .tileVideo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
 .gridImage .tileVideo{object-fit:contain}
+/* Avoid promoting the entire infinite board into a giant GPU texture. */
+.world,.plane{backface-visibility:visible;will-change:auto}
+.tile{box-shadow:none;contain:layout paint}
+.tile:hover{box-shadow:none}
+.gridItems{gap:12px}
+.gridItem{position:relative}
+.gridImage{aspect-ratio:1;background:transparent}
+.gridCaption{position:absolute;inset:auto 0 0;padding:30px 14px 14px;border:0;background:linear-gradient(transparent,#000b);opacity:0;pointer-events:none;transition:opacity .25s}
+.gridCaption small,.gridCaption>span{display:none}
+.gridCaption strong{font-size:11px;letter-spacing:.03em}
+.gridItem:focus-visible .gridCaption{opacity:1}
+.fullscreenDock button{top:auto;bottom:24px;right:140px}
+.previewImage{animation:none}
+@media(hover:hover){.gridItem:hover .gridCaption{opacity:1}}
+@media(max-width:700px){.gridItems{gap:7px}.gridCaption{display:none}.tile img{transition:none}.tile{transform:none!important}.archiveGrid{padding-left:10px;padding-right:10px}.previewImage{animation:none;transition:none}}

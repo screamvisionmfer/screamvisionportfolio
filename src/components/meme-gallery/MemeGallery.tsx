@@ -1,5 +1,5 @@
 "use client";
-import { useRef, useState } from "react";
+import { useRef, useState, useEffect } from "react";
 import { DistortionWave, type DistortionWaveHandle } from "distortion-waves";
 import Link from "next/link";
 import { IllustrationWorld } from "@/components/illustration-world/IllustrationWorld";
@@ -15,11 +15,14 @@ function MemePreview({art,index,total,onClose,onSwitch,previous,next}:{art:Illus
  const [sharing,setSharing]=useState(false),[text,setText]=useState(memeText(meme)),[copied,setCopied]=useState(false),[sound,setSound]=useState(false),[hoverSound,setHoverSound]=useState(false);
  const copyWave=useRef<DistortionWaveHandle>(null),copyButton=useRef<HTMLButtonElement>(null);
  const shareRef=useModalFocus<HTMLDivElement>(sharing);
+ useEffect(()=>{setSound(false);setHoverSound(false);setSharing(false);setCopied(false);setText(memeText(meme));
+  for(const item of [previous,next]){const image=new window.Image();image.src=item.kind==="video"?item.poster:item.src;void image.decode().catch(()=>{});}
+ },[meme,previous,next]);
  const url=memeUrl(meme.id);
  const audio=(enabled:boolean)=>{const player=video.current;if(!player)return;player.muted=!enabled;void player.play().catch(()=>{player.muted=true;setHoverSound(false);setSound(false);void player.play().catch(()=>{});});};
  return <section ref={ref} className={styles.preview} role="dialog" aria-modal="true" aria-label={meme.title} data-ui onKeyDown={e=>{if(e.key==="Escape"){e.stopPropagation();if(sharing)setSharing(false);else onClose();}}}>
   <ViewerClose onClose={onClose}/>
-  <div className={styles.mediaRail} onTouchStart={e=>{if(e.touches.length===1)swipe.current=e.touches[0].clientX;}} onTouchEnd={e=>{if(swipe.current===null)return;const dx=e.changedTouches[0].clientX-swipe.current;swipe.current=null;if(Math.abs(dx)>55)onSwitch(dx<0?1:-1);}}>
+  <div className={styles.mediaRail} onTouchStart={e=>{if(e.touches.length===1)swipe.current=e.touches[0].clientX;}} onTouchEnd={e=>{if(swipe.current===null)return;const dx=e.changedTouches[0].clientX-swipe.current;swipe.current=null;if(Math.abs(dx)>55){e.preventDefault();onSwitch(dx<0?1:-1);}}}>
    <button className={styles.neighbor} aria-label="Previous meme" onClick={()=>onSwitch(-1)}><img src={previous.poster} alt=""/><span>←</span></button>
    <div className={styles.media} key={meme.id} onPointerEnter={e=>{if(e.pointerType==="mouse"){setHoverSound(true);audio(true);}}} onPointerLeave={()=>{setHoverSound(false);audio(sound);}}>
     {meme.kind==="video"?<video ref={video} src={meme.src} poster={meme.poster} muted={!(sound||hoverSound)} loop autoPlay playsInline preload="metadata"/>:<img src={meme.src} alt={meme.title}/>}
@@ -33,9 +36,9 @@ function MemePreview({art,index,total,onClose,onSwitch,previous,next}:{art:Illus
  </section>;
 }
 export function MemeGallery({initialId}:{initialId?:string}){
- const [category,setCategory]=useState("all"),[kind,setKind]=useState("all");
+ const [category,setCategory]=useState("all"),[kind,setKind]=useState("all"),[filtersOpen,setFiltersOpen]=useState(false);
  const items=memes.filter(m=>(category==="all"||(category==="together"?m.characters.length===2:m.characters.includes(category)))&&(kind==="all"||m.kind===kind));
  const initial=initialId?items.findIndex(m=>m.id===initialId):-1;
- const toolbar=<div className={styles.filters} data-ui><Link href="/playground" aria-label="Back to Playground">←</Link><nav aria-label="Characters">{[["all","All"],["bobo","Bobo"],["groyper","Groyper"],["together","Together"]].map(([value,label])=><button key={value} aria-pressed={category===value} onClick={()=>setCategory(value)}>{label}</button>)}</nav><nav className={styles.types} aria-label="Media type">{[["all","Everything"],["image","Images"],["video","Motion"]].map(([value,label])=><button key={value} aria-pressed={kind===value} onClick={()=>setKind(value)}>{label}</button>)}</nav></div>;
- return <div className={styles.gallery}><IllustrationWorld key={category+kind} items={items} title="Memes" storageKey="meme-gallery-v1" toolbar={toolbar} initialSelected={initial>=0?initial:null} renderPreview={props=><MemePreview key={props.art.id} {...props} previous={items[(props.index-1+items.length)%items.length]} next={items[(props.index+1)%items.length]}/>}/></div>;
+ const toolbar=<div className={styles.filters} data-open={filtersOpen} data-ui><button className={styles.filterToggle} aria-expanded={filtersOpen} aria-label="Toggle filters" onClick={()=>setFiltersOpen(v=>!v)}>Filters <span>{category!=="all"||kind!=="all"?"•":""}</span><b>{filtersOpen?"−":"+"}</b></button><Link href="/playground" aria-label="Back to Playground">←</Link><nav aria-label="Characters">{[["all","All"],["bobo","Bobo"],["groyper","Groyper"],["together","Together"]].map(([value,label])=><button key={value} aria-pressed={category===value} onClick={()=>{setCategory(value);setFiltersOpen(false);}}>{label}</button>)}</nav><nav className={styles.types} aria-label="Media type">{[["all","Everything"],["image","Images"],["video","Motion"]].map(([value,label])=><button key={value} aria-pressed={kind===value} onClick={()=>{setKind(value);setFiltersOpen(false);}}>{label}</button>)}</nav></div>;
+ return <div className={styles.gallery}><IllustrationWorld key={category+kind} items={items} title="Memes" storageKey="meme-gallery-v1" toolbar={toolbar} initialSelected={initial>=0?initial:null} renderPreview={props=><MemePreview {...props} previous={items[(props.index-1+items.length)%items.length]} next={items[(props.index+1)%items.length]}/>}/></div>;
 }

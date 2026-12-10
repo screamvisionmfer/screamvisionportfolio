@@ -91,9 +91,15 @@ export function IllustrationWorld({items=illustrations,title="Illustrations",sto
     return () => observer.disconnect();
   }, []);
 
+  const switchRequest=useRef(0);
   const switchArt = useCallback((direction: number) => {
-    setSelected((value) => value === null ? 0 : (value + direction + items.length) % items.length);
-  }, [items.length]);
+    const next=selected===null?0:(selected+direction+items.length)%items.length;
+    const request=++switchRequest.current;
+    const candidate=items[next] as Illustration & {kind?:string;src?:string};
+    const image=new window.Image();
+    image.src=candidate.kind==="image"&&candidate.src?candidate.src:mediaSource(candidate.image,1600);
+    void image.decode().catch(()=>{}).then(()=>{if(request===switchRequest.current)setSelected(next);});
+  }, [items,selected]);
 
   useEffect(() => {
     const syncWorldSize = () => {
@@ -173,7 +179,8 @@ export function IllustrationWorld({items=illustrations,title="Illustrations",sto
           const transform = `translate(calc(-50% + ${x * 100}%), calc(-50% + ${y * 100}%))`;
           if (plane.style.transform !== transform) plane.style.transform = transform;
         });
-        world.style.transform = `translate3d(${-current.current.x}px, ${-current.current.y}px, 0)`;
+        const pixel=devicePixelRatio||1;
+        world.style.transform = `translate(${-Math.round(current.current.x*pixel)/pixel}px, ${-Math.round(current.current.y*pixel)/pixel}px)`;
         const coordinates = `${Math.round(current.current.x).toString().padStart(4, "0")} / ${Math.round(current.current.y).toString().padStart(4, "0")}`;
         if (coordinateRef.current && coordinateRef.current.textContent !== coordinates) coordinateRef.current.textContent = coordinates;
       }
@@ -210,7 +217,7 @@ export function IllustrationWorld({items=illustrations,title="Illustrations",sto
       if (!isPageActive()) return;
       if ((event.target as HTMLElement).closest("textarea,input,select")) return;
       if (selected !== null) {
-        if (event.key === "Escape") setSelected(null);
+        if (event.key === "Escape") {switchRequest.current++;setSelected(null);}
         if (event.key === "ArrowLeft" || event.key.toLowerCase() === "a") switchArt(-1);
         if (event.key === "ArrowRight" || event.key.toLowerCase() === "d") switchArt(1);
         return;
@@ -346,9 +353,9 @@ export function IllustrationWorld({items=illustrations,title="Illustrations",sto
         <button type="button" data-active={playMode} onClick={() => setPlayMode((value) => !value)}><i /> {playMode ? "Drift on" : "Drift off"}</button>
       </div>
       <p className={styles.controls} data-ui><span>Drag / Scroll</span><span>Arrow keys · Next artwork</span><span>Click to inspect</span></p>
-      <div data-ui><FullscreenButton /></div>
+      <div data-ui className={styles.fullscreenDock}><FullscreenButton /></div>
 
-      {selectedArt && (renderPreview?renderPreview({art:selectedArt,index:selected!,total:items.length,onClose:()=>setSelected(null),onSwitch:switchArt}):<Preview art={selectedArt} index={selected!} total={items.length} onClose={() => setSelected(null)} onSwitch={switchArt}/>)}
+      {selectedArt && (renderPreview?renderPreview({art:selectedArt,index:selected!,total:items.length,onClose:()=>{switchRequest.current++;setSelected(null);},onSwitch:switchArt}):<Preview art={selectedArt} index={selected!} total={items.length} onClose={() => {switchRequest.current++;setSelected(null);}} onSwitch={switchArt}/>)}
     </main>
   );
 }
@@ -378,9 +385,10 @@ function ArtTile({ art, index, tileKey, visible,paused }: { art: Illustration; i
 
 function Preview({ art, index, total, onClose, onSwitch }: { art: Illustration; index: number; total: number; onClose: () => void; onSwitch: (direction: number) => void }) {
   const modal = useModalFocus<HTMLElement>(true);
+  const swipe=useRef<{x:number;y:number}|null>(null);
   return (
-    <section ref={modal} role="dialog" aria-modal="true" tabIndex={-1} className={styles.preview} style={{ "--preview-accent": art.accent } as CSSProperties} data-ui aria-label={`${art.title} full preview`}>
-      <div className={styles.previewImage} key={art.id}><Image src={art.image} alt={art.title} fill sizes="90vw" priority draggable="false" unoptimized /></div>
+    <section ref={modal} role="dialog" aria-modal="true" tabIndex={-1} className={styles.preview} onTouchStart={e=>{swipe.current={x:e.touches[0].clientX,y:e.touches[0].clientY};}} onTouchEnd={e=>{const start=swipe.current;swipe.current=null;if(!start)return;const dx=e.changedTouches[0].clientX-start.x,dy=e.changedTouches[0].clientY-start.y;if(Math.abs(dx)>55&&Math.abs(dx)>Math.abs(dy)){e.preventDefault();onSwitch(dx<0?1:-1);}}} style={{ "--preview-accent": art.accent } as CSSProperties} data-ui aria-label={`${art.title} full preview`}>
+      <div className={styles.previewImage}><Image src={mediaSource(art.image,1600)} alt={art.title} fill sizes="90vw" priority draggable="false" unoptimized /></div>
       <div className={styles.previewInfo}>
         <span>{String(index + 1).padStart(2, "0")} / {String(total).padStart(2, "0")}</span>
         <h1>{art.title}</h1>

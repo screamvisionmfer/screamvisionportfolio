@@ -36,3 +36,16 @@
 .shareButtons{flex-wrap:wrap}
 .shareButtons .shareDownload{background:none;color:#c9ba90;border-color:#c9ba9044}
 @media(max-width:850px){.shareButtons a,.shareButtons button{flex:1 1 30%;padding:16px 10px;font-size:12px;white-space:nowrap}}
+.filterToggle{display:none}
+.media{animation:none}
+@media(max-width:850px){
+ .filters{top:90px;left:15px;right:auto;display:flex;flex-direction:column;align-items:flex-start;gap:8px;max-width:calc(100% - 30px)}
+ .filters .filterToggle{display:flex;align-items:center;gap:10px;justify-content:space-between;min-width:110px;padding:0 15px;min-height:42px;border:1px solid #c9ba9033;background:#0b100de8;backdrop-filter:blur(12px);pointer-events:auto}
+ .filterToggle b{font-size:17px;font-weight:400}.filterToggle span{color:#e1c573}
+ .filters nav{display:none;max-width:100%;flex-wrap:wrap}
+ .filters>a{display:none}
+ .filters[data-open=true] nav{display:flex}
+ .filters .types{margin-left:0}
+ .gallery [data-view=grid]>div[aria-label="Illustration grid"]{top:145px}
+ .media{animation:none;transition:none}.preview{animation:none}
+}
