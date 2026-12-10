@@ -1,31 +1,39 @@
 "use client";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import Link from "next/link";
 import { IllustrationWorld } from "@/components/illustration-world/IllustrationWorld";
 import type { Illustration } from "@/data/illustrations";
-import { memes, memeUrl, memeText } from "@/data/memes";
+import { memes, type Meme, memeUrl, memeText } from "@/data/memes";
 import { useModalFocus } from "@/components/viewer-controls/useModalFocus";
 import { ViewerClose } from "@/components/viewer-controls/ViewerClose";
 import styles from "./memeGallery.module.css";
 
-function MemePreview({art,index,total,onClose,onSwitch}:{art:Illustration;index:number;total:number;onClose:()=>void;onSwitch:(n:number)=>void}){
+function MemePreview({art,index,total,onClose,onSwitch,previous,next}:{art:Illustration;index:number;total:number;onClose:()=>void;onSwitch:(n:number)=>void;previous:Meme;next:Meme}){
  const meme=memes.find(item=>item.id===art.id)!;
- const ref=useModalFocus<HTMLElement>(true);
- const [sharing,setSharing]=useState(false),[text,setText]=useState(memeText(meme)),[copied,setCopied]=useState(false);
+ const ref=useModalFocus<HTMLElement>(true),video=useRef<HTMLVideoElement>(null),swipe=useRef<number|null>(null);
+ const [sharing,setSharing]=useState(false),[text,setText]=useState(memeText(meme)),[copied,setCopied]=useState(false),[sound,setSound]=useState(false),[hoverSound,setHoverSound]=useState(false);
+ const shareRef=useModalFocus<HTMLDivElement>(sharing);
  const url=memeUrl(meme.id);
+ const audio=(enabled:boolean)=>{const player=video.current;if(!player)return;player.muted=!enabled;void player.play().catch(()=>{player.muted=true;setHoverSound(false);setSound(false);void player.play().catch(()=>{});});};
  return <section ref={ref} className={styles.preview} role="dialog" aria-modal="true" aria-label={meme.title} data-ui onKeyDown={e=>{if(e.key==="Escape"){e.stopPropagation();if(sharing)setSharing(false);else onClose();}}}>
   <ViewerClose onClose={onClose}/>
-  <div className={styles.media} key={meme.id}>{meme.kind==="video"?<video src={meme.src} poster={meme.poster} controls autoPlay playsInline preload="metadata"/>:<img src={meme.src} alt={meme.title}/>}</div>
+  <div className={styles.mediaRail} onTouchStart={e=>{if(e.touches.length===1)swipe.current=e.touches[0].clientX;}} onTouchEnd={e=>{if(swipe.current===null)return;const dx=e.changedTouches[0].clientX-swipe.current;swipe.current=null;if(Math.abs(dx)>55)onSwitch(dx<0?1:-1);}}>
+   <button className={styles.neighbor} aria-label="Previous meme" onClick={()=>onSwitch(-1)}><img src={previous.poster} alt=""/><span>←</span></button>
+   <div className={styles.media} key={meme.id} onPointerEnter={e=>{if(e.pointerType==="mouse"){setHoverSound(true);audio(true);}}} onPointerLeave={()=>{setHoverSound(false);audio(sound);}}>
+    {meme.kind==="video"?<video ref={video} src={meme.src} poster={meme.poster} muted={!(sound||hoverSound)} loop autoPlay playsInline preload="metadata"/>:<img src={meme.src} alt={meme.title}/>}
+    {meme.kind==="video"&&<button className={styles.sound} aria-label={sound?"Mute video":"Enable sound"} aria-pressed={sound} onClick={()=>{setSound(!sound);audio(!sound);}}>{sound?"SOUND ON":"SOUND OFF"}</button>}
+   </div>
+   <button className={styles.neighbor} aria-label="Next meme" onClick={()=>onSwitch(1)}><img src={next.poster} alt=""/><span>→</span></button>
+  </div>
   <div className={styles.caption}><span>{meme.title}</span><small>{index+1} / {total} · {meme.medium}</small></div>
-  <nav className={styles.actions}><button onClick={()=>onSwitch(-1)} aria-label="Previous meme">←</button><a href={meme.src} download={`scream-vision-${meme.id}.${meme.kind==="video"?"mp4":"webp"}`}>DOWNLOAD ↓</a><button onClick={()=>{setText(memeText(meme));setSharing(true);}}>SHARE ↗</button><button onClick={()=>onSwitch(1)} aria-label="Next meme">→</button></nav>
-  {sharing&&<div className={styles.share}><button className={styles.closeShare} onClick={()=>setSharing(false)} aria-label="Close share">×</button><h2>Send it to the timeline.</h2><label htmlFor="meme-post">Your post</label><textarea id="meme-post" value={text} onChange={e=>setText(e.target.value)} maxLength={240}/><p>A link with this meme’s preview is included. Download the file to attach it directly to your post.</p><div><a href={`https://x.com/intent/tweet?${new URLSearchParams({text,url})}`} target="_blank" rel="noopener noreferrer">OPEN IN X ↗</a><button onClick={async()=>{try{await navigator.clipboard.writeText(url);setCopied(true);}catch{setCopied(false);}}}>{copied?"COPIED":"COPY LINK"}</button></div></div>}
+  <nav className={styles.actions}><button className={styles.arrow} onClick={()=>onSwitch(-1)} aria-label="Previous meme">←</button><a href={meme.src} download={`scream-vision-${meme.id}.${meme.kind==="video"?"mp4":"webp"}`}>Download <span>↓</span></a><button onClick={()=>{setText(memeText(meme));setSharing(true);}}>Share <span>↗</span></button><button className={styles.arrow} onClick={()=>onSwitch(1)} aria-label="Next meme">→</button></nav>
+  {sharing&&<div ref={shareRef} className={styles.share} role="dialog" aria-modal="true" aria-label="Share meme" onKeyDown={e=>{e.stopPropagation();if(e.key==="Escape")setSharing(false);}}><button className={styles.closeShare} onClick={()=>setSharing(false)} aria-label="Close share">×</button><div className={styles.shareArt}><img src={meme.poster} alt=""/><span>READY FOR THE TIMELINE</span></div><div className={styles.shareForm}><p className={styles.eyebrow}>SHARE THIS MEME</p><h2>Make some noise.</h2><label htmlFor="meme-post">Your post <span>{text.length} / 240</span></label><textarea id="meme-post" value={text} onChange={e=>setText(e.target.value)} maxLength={240}/><p className={styles.shareHint}>A preview link is included. To upload the image or video directly, download it first.</p><div className={styles.shareButtons}><a href={`https://x.com/intent/tweet?${new URLSearchParams({text,url})}`} target="_blank" rel="noopener noreferrer">Post on X ↗</a><button onClick={async()=>{try{await navigator.clipboard.writeText(url);setCopied(true);}catch{setCopied(false);}}}>{copied?"Link copied":"Copy link"}</button></div></div></div>}
  </section>;
 }
-const renderPreview=(props:Parameters<typeof MemePreview>[0])=><MemePreview key={props.art.id} {...props}/>;
 export function MemeGallery({initialId}:{initialId?:string}){
  const [category,setCategory]=useState("all"),[kind,setKind]=useState("all");
  const items=memes.filter(m=>(category==="all"||(category==="together"?m.characters.length===2:m.characters.includes(category)))&&(kind==="all"||m.kind===kind));
  const initial=initialId?items.findIndex(m=>m.id===initialId):-1;
- const toolbar=<div className={styles.filters} data-ui><Link href="/playground" aria-label="Back to Playground">←</Link><nav aria-label="Characters">{[["all","All"],["bobo","Bobo"],["groyper","Groyper"],["together","Together"]].map(([value,label])=><button key={value} aria-pressed={category===value} onClick={()=>setCategory(value)}>{label}</button>)}</nav><select aria-label="Media type" value={kind} onChange={e=>setKind(e.target.value)}><option value="all">All media</option><option value="image">Images</option><option value="video">Videos</option></select></div>;
- return <div className={styles.gallery}><IllustrationWorld key={category+kind} items={items} title="Memes by AI" storageKey="meme-gallery-v1" toolbar={toolbar} initialSelected={initial>=0?initial:null} renderPreview={renderPreview}/></div>;
+ const toolbar=<div className={styles.filters} data-ui><Link href="/playground" aria-label="Back to Playground">←</Link><nav aria-label="Characters">{[["all","All"],["bobo","Bobo"],["groyper","Groyper"],["together","Together"]].map(([value,label])=><button key={value} aria-pressed={category===value} onClick={()=>setCategory(value)}>{label}</button>)}</nav><nav className={styles.types} aria-label="Media type">{[["all","Everything"],["image","Images"],["video","Motion"]].map(([value,label])=><button key={value} aria-pressed={kind===value} onClick={()=>setKind(value)}>{label}</button>)}</nav></div>;
+ return <div className={styles.gallery}><IllustrationWorld key={category+kind} items={items} title="Memes" storageKey="meme-gallery-v1" toolbar={toolbar} initialSelected={initial>=0?initial:null} renderPreview={props=><MemePreview key={props.art.id} {...props} previous={items[(props.index-1+items.length)%items.length]} next={items[(props.index+1)%items.length]}/>}/></div>;
 }

@@ -29,9 +29,9 @@ export function Playground(){
     </span>
     <span className={styles.caption}>Comics<small>Groy Payne: Honey &amp; Blood</small></span>
    </a>
-   <Link href="/playground/memes" className={styles.memeEntry} aria-label="Explore Memes by AI">
+   <Link href="/playground/memes" className={styles.memeEntry} aria-label="Explore Memes">
     <span className={styles.memePictures} aria-hidden="true"><img src="/memes/0ae1656166-preview.webp" alt=""/><img src="/memes/8a7dfe4a70-preview.webp" alt=""/></span>
-    <strong>Memes<span>by AI</span></strong><small>Bobo × Groyper</small>
+    <strong>Memes</strong>
    </Link>
    </div>
   </section>

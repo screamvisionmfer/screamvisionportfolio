@@ -332,7 +332,7 @@ export function IllustrationWorld({items=illustrations,title="Illustrations",sto
         <div className={styles.gridHeading}><h1>{title}</h1><span>{items.length} artworks</span></div>
         <div className={styles.gridItems}>{items.map((art, index) => <button type="button" key={art.id} className={styles.gridItem} onClick={() => setSelected(index)} aria-label={`Inspect ${art.title}`}>
           <span className={styles.gridImage}><Image src={mediaSource(art.image)} alt={art.title} fill sizes="(max-width: 700px) 45vw, (max-width: 1100px) 30vw, 23vw" /></span>
-          <span className={styles.gridCaption}><small>{String(index + 1).padStart(2, "0")}</small><strong>{art.title}</strong><span>{art.medium==="AI video"?"▶":"↗"}</span></span>
+          <span className={styles.gridCaption}><small>{String(index + 1).padStart(2, "0")}</small><strong>{art.title}</strong><span>{(art.medium==="AI video"||art.medium==="Video")?"▶":"↗"}</span></span>
         </button>)}</div>
       </div>}
       {toolbar}
@@ -357,7 +357,7 @@ function ArtTile({ art, index, tileKey, visible }: { art: Illustration; index: n
   return (
     <button className={styles.tile} type="button" data-art-index={index} data-tile-key={tileKey} style={{ "--tile-accent": art.accent } as CSSProperties} tabIndex={-1}>
       {visible && <Image src={mediaSource(art.image)} alt={art.title} fill sizes="(max-width: 700px) 238px, 420px" loading="eager" draggable="false" />}
-      <span><b>{String(index + 1).padStart(2, "0")}</b><strong>{art.title}</strong><i>{art.medium==="AI video"?"▶ VIDEO":art.year}</i></span>
+      <span><b>{String(index + 1).padStart(2, "0")}</b><strong>{art.title}</strong><i>{(art.medium==="AI video"||art.medium==="Video")?"▶ VIDEO":art.year}</i></span>
     </button>
   );
 }
