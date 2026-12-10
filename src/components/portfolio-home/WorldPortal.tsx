@@ -19,6 +19,10 @@ export function WorldPortal({ title, href, images, note, index, position, motion
    if(shuffled.length>1&&shuffled[0]===previous)[shuffled[0],shuffled[1]]=[shuffled[1],shuffled[0]];
    if(shuffled[0])sessionStorage.setItem(key,shuffled[0]);
   }catch{}
+  if(position==="playground"){
+   const comic=shuffled.find(src=>src.startsWith("/comics/"));
+   if(comic){const mixed=shuffled.filter(src=>src!==comic);let place=Math.floor(Math.random()*3);try{if(place===0&&sessionStorage.getItem("portal:last-art:playground")===comic)place=1;}catch{}mixed.splice(place,0,comic);shuffled.splice(0,shuffled.length,...mixed);}
+  }
   setDeck(shuffled);setSlots(shuffled.slice(0,3));rotation.current={cursor:3,slot:0,images:shuffled.slice(0,3)};
  },[images,position]);
  useEffect(()=>{

@@ -154,3 +154,8 @@
 @media(max-width:800px){.fullscreenDock button{display:grid;top:auto;bottom:max(18px,env(safe-area-inset-bottom));right:112px;width:44px;height:44px}}
 .stage[data-gallery-fullscreen=true]{position:fixed;inset:0;z-index:5000;height:100dvh;min-height:0}
 .stage[data-gallery-fullscreen=true] header{display:none}
+/* Both viewer controls share one flex dock, so label width cannot cause overlap. */
+.viewSwitch{display:flex;align-items:center;gap:10px}
+.viewSwitch .fullscreenDock{display:flex;flex:none}
+.viewSwitch .fullscreenDock button[aria-label]{position:static!important;inset:auto!important;display:grid;place-items:center;min-height:44px;width:44px;height:44px;min-width:44px;padding:0;box-sizing:border-box}
+@media(max-width:800px){.viewSwitch{right:16px;bottom:max(18px,env(safe-area-inset-bottom));gap:8px}.viewSwitch .fullscreenDock button[aria-label]{display:grid}}

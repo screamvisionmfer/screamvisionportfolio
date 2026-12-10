@@ -1,3 +1,4 @@
+import { playgroundArtwork } from "@/data/playground-artwork";
 export const menuArtwork:Record<string,string[]> = {
   "/covers": [
     "/covers/crash-rarri/hottest-otw/cover.webp",
@@ -58,9 +59,7 @@ export const menuArtwork:Record<string,string[]> = {
     "/collections/groypers/banner.webp",
     "/collections/bobros/banner.webp"
   ],
-  "/playground": [
-    "/comics/groy-payne-01/01.webp"
-  ],
+  "/playground": playgroundArtwork,
   "/": [
     "/menu-previews/room.webp"
   ],

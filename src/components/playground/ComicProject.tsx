@@ -6,6 +6,7 @@ import Link from "next/link";
 import { SiteNav } from "@/components/site-nav/SiteNav";
 import { haptic } from "@/components/haptics/haptics";
 import { useModalFocus } from "@/components/viewer-controls/useModalFocus";
+import { isPageActive, observePageActivity } from "@/components/site-nav/pageActivity";
 import { CopyWallet } from "./CopyWallet";
 import styles from "./comicReader.module.css";
 
@@ -37,10 +38,10 @@ export function ComicProject(){
  const [sheet,setSheet]=useState(0),[ready,setReady]=useState(false),[failed,setFailed]=useState(false),[zoom,setZoom]=useState<number|null>(null);
  useEffect(()=>{
  let timer:ReturnType<typeof setTimeout>;
- const wake=()=>{idleRef.current=false;setIdle(false);clearTimeout(timer);if(!support&&zoom===null)timer=setTimeout(()=>{idleRef.current=true;setIdle(true);},30000);};
+ const wake=()=>{idleRef.current=false;setIdle(false);clearTimeout(timer);if(!support&&zoom===null&&isPageActive())timer=setTimeout(()=>{idleRef.current=true;setIdle(true);},30000);};
  const events=["pointerdown","pointermove","wheel","keydown","touchstart"] as const;
- events.forEach(event=>window.addEventListener(event,wake,{passive:true}));wake();
- return()=>{clearTimeout(timer);events.forEach(event=>window.removeEventListener(event,wake));};
+ events.forEach(event=>window.addEventListener(event,wake,{passive:true}));window.addEventListener("portfolio:navigation",wake);wake();
+ return()=>{clearTimeout(timer);window.removeEventListener("portfolio:navigation",wake);events.forEach(event=>window.removeEventListener(event,wake));};
  },[support,zoom]);
  useEffect(()=>{if(!ready)return;const timer=setTimeout(()=>setSupport(true),800);return()=>clearTimeout(timer);},[ready]);
  const clickStart=useRef<{x:number;y:number;time:number}|null>(null);
@@ -62,6 +63,7 @@ export function ComicProject(){
   let lastInput=performance.now(),pointerX=0,pointerY=0,interacting=false;
   const controls=new OrbitControls(camera,renderer.domElement);controls.enableDamping=true;controls.zoomToCursor=true;controls.enablePan=true;controls.mouseButtons.MIDDLE=THREE.MOUSE.PAN;controls.mouseButtons.RIGHT=THREE.MOUSE.PAN;controls.touches.TWO=THREE.TOUCH.DOLLY_PAN;controls.screenSpacePanning=true;controls.minDistance=2.5;controls.maxDistance=14;controls.rotateSpeed=.7;controls.zoomSpeed=.7;controls.minPolarAngle=.05;controls.maxPolarAngle=Math.PI-.05;
   controls.autoRotateSpeed=.45;
+  const stopActivity=observePageActivity(()=>{lastInput=performance.now();controls.autoRotate=false;});
   const started=()=>{interacting=true;lastInput=performance.now();};const ended=()=>{interacting=false;lastInput=performance.now();};
   controls.addEventListener("start",started);controls.addEventListener("end",ended);
   const pointer=(event:PointerEvent)=>{const rect=element.getBoundingClientRect();pointerX=(event.clientX-rect.left)/rect.width-.5;pointerY=(event.clientY-rect.top)/rect.height-.5;lastInput=performance.now();};
@@ -91,7 +93,7 @@ export function ComicProject(){
   const observer=new ResizeObserver(resize);observer.observe(element);resize();
   let frame=0,last=0,flipStart=0,flipFrom=0,flipTo=0,previousFit=0,previousFocus=0;
   const animate=(time:number)=>{
-   frame=requestAnimationFrame(animate);if(document.hidden)return;
+   frame=requestAnimationFrame(animate);if(!isPageActive()){last=time;return;}
    const dt=Math.min(.05,(time-last)/1000||.016);last=time;
    const reduced=matchMedia("(prefers-reduced-motion: reduce)").matches;
    if(flipTo===flipFrom&&Math.abs(turn.current-target.current)>.001){flipFrom=turn.current;flipTo=flipFrom+Math.sign(target.current-flipFrom);flipStart=time;}
@@ -144,7 +146,7 @@ export function ComicProject(){
    });
    renderer.render(scene,camera);
   };frame=requestAnimationFrame(animate);
-  return()=>{disposed=true;cancelAnimationFrame(frame);observer.disconnect();controls.dispose();element.removeEventListener("pointermove",pointer);element.removeEventListener("pointerleave",leave);textures.forEach(t=>t.dispose());materials.forEach(m=>m.dispose());geometries.forEach(g=>g.dispose());floor.geometry.dispose();(floor.material as THREE.Material).dispose();renderer.dispose();renderer.domElement.remove();};
+  return()=>{disposed=true;cancelAnimationFrame(frame);observer.disconnect();controls.dispose();stopActivity();element.removeEventListener("pointermove",pointer);element.removeEventListener("pointerleave",leave);textures.forEach(t=>t.dispose());materials.forEach(m=>m.dispose());geometries.forEach(g=>g.dispose());floor.geometry.dispose();(floor.material as THREE.Material).dispose();renderer.dispose();renderer.domElement.remove();};
  },[]);
 
  const left=sheet===15?30:sheet*2,right=sheet===0?1:Math.min(30,sheet*2+1);

@@ -63,3 +63,8 @@
  .gallery button[aria-label="Enter fullscreen"],.gallery button[aria-label="Exit fullscreen"]{display:grid;bottom:max(18px,env(safe-area-inset-bottom));right:112px}
 }
 @media(prefers-reduced-motion:reduce){.filterToggle svg,.filterOptions{transition:none}}
+@media(max-width:850px){
+ .gallery [data-view=grid]>div[aria-label="Illustration grid"]{top:78px;padding-top:0}
+ .gallery [data-view=grid] .filters{top:auto;bottom:max(18px,env(safe-area-inset-bottom));left:15px;z-index:60}
+ .gallery [data-view=grid] .filterOptions{top:auto;bottom:56px;transform-origin:bottom left}
+}
