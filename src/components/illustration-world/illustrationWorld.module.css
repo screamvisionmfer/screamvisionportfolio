@@ -150,3 +150,7 @@
 @media(hover:hover){.gridItem:hover .gridCaption{opacity:1}}
 @media(max-width:700px){.gridItems{gap:7px}.gridCaption{display:none}.tile img{transition:none}.tile{transform:none!important}.archiveGrid{padding-left:10px;padding-right:10px}.previewImage{animation:none;transition:none}}
 .gridHeading{display:none!important}
+.gridImage img,.gridImage .tileVideo{object-fit:cover}
+@media(max-width:800px){.fullscreenDock button{display:grid;top:auto;bottom:max(18px,env(safe-area-inset-bottom));right:112px;width:44px;height:44px}}
+.stage[data-gallery-fullscreen=true]{position:fixed;inset:0;z-index:5000;height:100dvh;min-height:0}
+.stage[data-gallery-fullscreen=true] header{display:none}

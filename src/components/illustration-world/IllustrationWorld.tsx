@@ -353,7 +353,7 @@ export function IllustrationWorld({items=illustrations,title="Illustrations",sto
         <button type="button" data-active={playMode} onClick={() => setPlayMode((value) => !value)}><i /> {playMode ? "Drift on" : "Drift off"}</button>
       </div>
       <p className={styles.controls} data-ui><span>Drag / Scroll</span><span>Arrow keys · Next artwork</span><span>Click to inspect</span></p>
-      <div data-ui className={styles.fullscreenDock}><FullscreenButton /></div>
+      <div data-ui className={styles.fullscreenDock}><FullscreenButton allowFallback/></div>
 
       {selectedArt && (renderPreview?renderPreview({art:selectedArt,index:selected!,total:items.length,onClose:()=>{switchRequest.current++;setSelected(null);},onSwitch:switchArt}):<Preview art={selectedArt} index={selected!} total={items.length} onClose={() => {switchRequest.current++;setSelected(null);}} onSwitch={switchArt}/>)}
     </main>
