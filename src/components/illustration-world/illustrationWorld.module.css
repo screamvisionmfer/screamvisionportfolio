@@ -149,3 +149,4 @@
 .previewImage{animation:none}
 @media(hover:hover){.gridItem:hover .gridCaption{opacity:1}}
 @media(max-width:700px){.gridItems{gap:7px}.gridCaption{display:none}.tile img{transition:none}.tile{transform:none!important}.archiveGrid{padding-left:10px;padding-right:10px}.previewImage{animation:none;transition:none}}
+.gridHeading{display:none!important}
