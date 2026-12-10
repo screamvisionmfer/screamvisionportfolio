@@ -132,3 +132,5 @@
 .tile,.tile:hover{filter:none!important}
 .tile img{filter:none!important;transition:transform .5s ease}
 .ambient::after{animation:none}
+.tileVideo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
+.gridImage .tileVideo{object-fit:contain}

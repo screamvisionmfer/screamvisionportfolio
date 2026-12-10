@@ -28,3 +28,11 @@
 @media(max-width:850px){.filters{left:12px;right:12px;top:90px;gap:7px;flex-wrap:wrap}.filters>a{padding:8px}.filters nav{padding:3px;gap:1px}.filters button{padding:0 12px;min-height:36px;font-size:11px}.filters .types{margin-left:40px}.types button{font-size:9px}.gallery [data-view=grid]>div[aria-label="Illustration grid"]{top:200px}.preview{padding-top:60px;padding-bottom:max(20px,env(safe-area-inset-bottom))}.mediaRail{grid-template-columns:5% 1fr 5%;gap:8px}.neighbor{height:65%;opacity:.25}.caption{width:85%;font-size:9px;gap:8px}.caption small{font-size:8px}.actions{gap:7px}.actions button,.actions a{min-height:50px;padding:0 16px;font-size:13px;gap:18px}.actions .arrow{width:34px;padding:0}.share{grid-template-columns:1fr;padding:70px 23px 30px;gap:25px;align-content:start}.shareArt{display:none}.share h2{font-size:40px;margin-bottom:25px}.share textarea{height:210px}.shareButtons a,.shareButtons button{flex:1;padding:17px 12px}.sound{right:7px;bottom:7px;font-size:8px;padding:11px}}
 @media(orientation:landscape) and (max-height:550px){.preview{padding-top:35px;padding-bottom:8px}.caption{padding:5px 0}.actions button,.actions a{min-height:38px}.share{padding:40px 10%;grid-template-columns:1fr}.shareArt{display:none}.share textarea{height:130px}}
 @media(prefers-reduced-motion:reduce){.preview,.media,.share{animation:none}.filters button,.actions button,.actions a,.neighbor{transition:none}}
+.filters{right:90px}
+.gallery button[aria-label="Enter fullscreen"],.gallery button[aria-label="Exit fullscreen"]{top:auto;bottom:24px;right:140px}
+.postField{background:#10150f;padding:18px;border-radius:6px}
+.share .postField textarea{height:185px;background:#151a12}
+@media(max-width:850px){.filters{right:12px}.postField{padding:12px}.share .postField textarea{height:190px}}
+.shareButtons{flex-wrap:wrap}
+.shareButtons .shareDownload{background:none;color:#c9ba90;border-color:#c9ba9044}
+@media(max-width:850px){.shareButtons a,.shareButtons button{flex:1 1 30%;padding:16px 10px;font-size:12px;white-space:nowrap}}

@@ -323,7 +323,7 @@ export function IllustrationWorld({items=illustrations,title="Illustrations",sto
             {planeArtIndexes[copyIndex].map((artIndex, cellIndex) => {
               const art = items[artIndex];
               const tileKey = `${copy.id}-${cellIndex}`;
-              return <ArtTile key={tileKey} tileKey={tileKey} visible={visibleTiles.has(String(artIndex))} art={art} index={artIndex} />;
+              return <ArtTile paused={selected!==null} key={tileKey} tileKey={tileKey} visible={visibleTiles.has(String(artIndex))} art={art} index={artIndex} />;
             })}
           </div>
         ))}
@@ -331,7 +331,7 @@ export function IllustrationWorld({items=illustrations,title="Illustrations",sto
       {view === "grid" && <div ref={gridRef} className={styles.archiveGrid} data-ui aria-label="Illustration grid" onScroll={(event) => { gridScroll.current = event.currentTarget.scrollTop; }}>
         <div className={styles.gridHeading}><h1>{title}</h1><span>{items.length} artworks</span></div>
         <div className={styles.gridItems}>{items.map((art, index) => <button type="button" key={art.id} className={styles.gridItem} onClick={() => setSelected(index)} aria-label={`Inspect ${art.title}`}>
-          <span className={styles.gridImage}><Image src={mediaSource(art.image)} alt={art.title} fill sizes="(max-width: 700px) 45vw, (max-width: 1100px) 30vw, 23vw" /></span>
+          <span className={styles.gridImage}><GalleryMedia art={art} paused={selected!==null} sizes="(max-width:700px) 45vw, 23vw"/></span>
           <span className={styles.gridCaption}><small>{String(index + 1).padStart(2, "0")}</small><strong>{art.title}</strong><span>{(art.medium==="AI video"||art.medium==="Video")?"▶":"↗"}</span></span>
         </button>)}</div>
       </div>}
@@ -353,10 +353,24 @@ export function IllustrationWorld({items=illustrations,title="Illustrations",sto
   );
 }
 
-function ArtTile({ art, index, tileKey, visible }: { art: Illustration; index: number; tileKey: string; visible: boolean }) {
+function GalleryMedia({art,paused,sizes}:{art:Illustration;paused:boolean;sizes:string}){
+ const video=useRef<HTMLVideoElement>(null);
+ const media=art as Illustration & {kind?:string;src?:string};
+ useEffect(()=>{
+  const player=video.current;if(!player)return;
+  let visible=false;
+  const sync=()=>{if(visible&&!paused&&isPageActive()&&!document.hidden)void player.play().catch(()=>{});else player.pause();};
+  const observer=new IntersectionObserver(entries=>{visible=entries[0]?.isIntersecting??false;sync();},{threshold:.05});
+  observer.observe(player);document.addEventListener("visibilitychange",sync);const stop=observePageActivity(sync);
+  return()=>{observer.disconnect();document.removeEventListener("visibilitychange",sync);stop();player.pause();};
+ },[art.id,paused]);
+ return media.kind==="video"&&media.src?<video ref={video} className={styles.tileVideo} src={media.src} poster={art.image} aria-label={art.title} muted loop playsInline preload="none"/>:<Image src={mediaSource(art.image)} alt={art.title} fill sizes={sizes} loading="eager" draggable="false"/>;
+}
+
+function ArtTile({ art, index, tileKey, visible,paused }: { art: Illustration; index: number; tileKey: string; visible: boolean;paused:boolean }) {
   return (
     <button className={styles.tile} type="button" data-art-index={index} data-tile-key={tileKey} style={{ "--tile-accent": art.accent } as CSSProperties} tabIndex={-1}>
-      {visible && <Image src={mediaSource(art.image)} alt={art.title} fill sizes="(max-width: 700px) 238px, 420px" loading="eager" draggable="false" />}
+      {visible && <GalleryMedia art={art} paused={paused} sizes="(max-width:700px) 238px, 420px"/>}
       <span><b>{String(index + 1).padStart(2, "0")}</b><strong>{art.title}</strong><i>{(art.medium==="AI video"||art.medium==="Video")?"▶ VIDEO":art.year}</i></span>
     </button>
   );
