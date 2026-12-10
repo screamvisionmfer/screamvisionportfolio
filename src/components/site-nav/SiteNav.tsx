@@ -62,7 +62,7 @@ export function SiteNav({ className = "" }: { className?: string }) {
       <Link className={styles.logo} href="/" aria-label="SCREAM VISION home"><Image className={styles.wordmark} src="/scream-logo.png" alt="" width={90} height={44} priority unoptimized /><Image className={styles.symbol} src="/scream-symbol.webp" alt="" width={48} height={48} priority unoptimized /></Link>
       <span className={styles.location}><i/> {primary.find(item=>item.href===activeHref)?.label??(activeHref==="/about"?"About":"Contacts")} <small>/ SCREAM VISION</small></span>
       <button className={styles.menuButton} type="button" aria-expanded={menuOpen} aria-controls="site-world-menu" aria-label={menuOpen ? "Close menu" : "Open menu"} onClick={() => {setPreview(activeHref??"/");setMenuOpen(value=>!value);}}>
-        <span>{menuOpen?"RESUME":"MENU"}</span><i className={styles.menuGlyph} aria-hidden="true"/>
+        <span>{menuOpen?"":"MENU"}</span><i className={styles.menuGlyph} aria-hidden="true"/>
       </button>
       <div id="site-world-menu" className={styles.panel} inert={!menuOpen} aria-hidden={!menuOpen}>
         <button className={styles.backdrop} aria-label="Dismiss menu" inert={mobile} aria-hidden={mobile} onClick={()=>setMenuOpen(false)} tabIndex={menuOpen&&!mobile?0:-1}/>

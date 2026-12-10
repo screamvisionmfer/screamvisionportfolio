@@ -87,3 +87,5 @@
  .header[data-mobile-focus=false][data-menu-open=true] .panel{transition-delay:0s}
  .header[data-mobile-focus=false] .logo,.header[data-mobile-focus=false] .menuButton{z-index:5}
 }
+
+@media(min-width:801px){.header[data-mobile-focus=false] .panel{opacity:1;transition:visibility 0s .9s}.header[data-mobile-focus=false][data-menu-open=true] .panel{transition-delay:0s}}
