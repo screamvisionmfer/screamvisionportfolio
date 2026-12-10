@@ -61,11 +61,11 @@
   },
   {
     "id": "78d9eea0cd",
-    "kind": "image",
+    "kind": "video",
     "characters": [
       "groyper"
     ],
-    "src": "/memes/78d9eea0cd-full.webp",
+    "src": "/memes/78d9eea0cd.mp4",
     "poster": "/memes/78d9eea0cd-preview.webp",
     "width": 640,
     "height": 364,

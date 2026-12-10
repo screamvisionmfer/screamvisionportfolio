@@ -1,0 +1,34 @@
+.pause{position:fixed;inset:0;color:#c9ba90;isolation:isolate;overflow-y:auto;overscroll-behavior:contain}
+.veil{position:fixed;inset:0;z-index:-1;width:100%;height:100%;border:0;background:#050807b8;backdrop-filter:blur(9px) saturate(.6);cursor:default}
+.content{width:min(1360px,100%);box-sizing:border-box;margin:0 auto;padding:105px 5vw 35px}
+.heading{display:flex;align-items:center;gap:25px;margin-bottom:24px;opacity:0;transform:translateY(-8px);transition:opacity .3s,transform .4s}
+.heading>span{display:flex;align-items:center;gap:8px;font:8px monospace;letter-spacing:.16em;opacity:.5}.heading i{width:3px;height:7px;border-left:2px solid currentColor;border-right:2px solid currentColor}
+.heading h2{font-size:clamp(22px,2.4vw,36px);line-height:1;letter-spacing:-.05em;font-weight:650;margin:0;text-transform:none}
+.heading button{display:flex;align-items:center;gap:12px;margin-left:auto;border:0;background:none;color:inherit;cursor:pointer;font:10px monospace;opacity:.6;padding:10px 0}
+.heading kbd{font:8px monospace;padding:5px 7px;border:1px solid #c9ba9040;border-radius:4px}
+.pause .tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px}
+.pause .tiles .tile{position:relative;display:block;min-width:0;height:clamp(155px,26vh,295px);padding:0;border:0;color:#dbcca5;background:#13191180;overflow:hidden;border-radius:3px;opacity:0;transform:translateY(25px) scale(.98);transition:opacity .25s,transform .3s;transition-delay:calc((5 - var(--order)) * 20ms);isolation:isolate;text-decoration:none}
+.art{position:absolute;inset:0;transform:scale(1.015);transition:transform .9s cubic-bezier(.15,.7,.2,1);filter:saturate(.75) brightness(.77)}
+.art img{object-fit:cover!important;object-position:center}
+.tile[data-section=covers] .art,.tile[data-section=cards] .art{inset:0 12%}
+.tile[data-section=covers] .art img,.tile[data-section=cards] .art img{object-fit:contain!important}
+.tile[data-section=playground] .art{inset:-10% 0}
+.shade{position:absolute;inset:0;background:linear-gradient(0deg,#060a09f2,transparent 72%),linear-gradient(90deg,#05080633,transparent)}
+.label{position:absolute;left:23px;right:23px;bottom:20px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.label strong{font-size:clamp(17px,1.8vw,25px);font-weight:700;letter-spacing:-.035em;text-transform:uppercase}
+.label svg{width:19px;height:19px;opacity:.5;flex:none;transition:opacity .35s,transform .35s}
+.pause .tiles .tile[aria-current=page] .label strong{color:#f0dfab}
+.pause .tiles .tile[aria-current=page] .label strong::before{content:"";display:inline-block;width:4px;height:4px;background:currentColor;vertical-align:middle;margin-right:10px;border-radius:50%}
+.footer{display:flex;align-items:center;justify-content:space-between;gap:25px;margin-top:26px;opacity:0;transition:opacity .3s}
+.pause .footer nav,.footer>div{display:flex;gap:28px}
+.pause .footer a{display:inline-block;min-height:36px;padding:10px 0;border:0;background:none;color:#b9ae91;font:10px monospace;text-decoration:none;letter-spacing:.03em}
+.pause[data-open=true] .heading{opacity:1;transform:none;transition-delay:.08s}
+.pause[data-open=true] .tiles .tile{opacity:1;transform:none;transition:opacity .5s,transform .65s cubic-bezier(.15,.8,.2,1);transition-delay:calc(.08s + var(--order) * 45ms)}
+.pause[data-open=true] .footer{opacity:1;transition-delay:.3s}
+@media(hover:hover){.pause .tiles .tile:hover{background:#1d271980}.tile:hover .art{transform:scale(1.075);filter:saturate(1) brightness(.95)}.tile:hover .label svg{opacity:1;transform:translate(3px,-3px)}.pause .footer a:hover,.heading button:hover{color:#f0dfab;opacity:1}}
+@media(max-width:1050px){.content{padding-inline:5vw}.pause .tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.pause .tiles .tile{height:clamp(145px,21vh,210px)}.heading>span{display:none}}
+@media(max-height:650px) and (min-width:1051px){.content{padding-top:90px;padding-bottom:20px}.heading{margin-bottom:16px}.pause .tiles .tile{height:25vh;min-height:120px}.footer{margin-top:15px}}
+@media(prefers-reduced-motion:reduce){.pause *{transition:none!important;animation:none!important}}
+
+.pause .tiles .tile{translate:none}.pause .tiles .tile:focus-visible{outline:2px solid #d5c294;outline-offset:-3px}
+.pause .footer nav{flex-direction:row}

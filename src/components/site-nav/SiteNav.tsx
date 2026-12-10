@@ -7,6 +7,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import styles from "./siteNav.module.css";
+import { DesktopPauseMenu } from "./DesktopPauseMenu";
 import { MobileFocusMenu } from "./MobileFocusMenu";
 import { useModalFocus } from "@/components/viewer-controls/useModalFocus";
 
@@ -76,6 +77,7 @@ export function SiteNav({ className = "" }: { className?: string }) {
           <div className={styles.menuFooter}><a href="mailto:screamvisionmfer@gmail.com"> GET IN TOUCH</a><div><a href="https://t.me/screamdesign" target="_blank" rel="noopener noreferrer">TELEGRAM</a><a href="https://www.behance.net/jimmyscream" target="_blank" rel="noopener noreferrer">BEHANCE</a></div><p><span>CLICK / ENTER TO OPEN</span><span>ESC TO CLOSE</span></p></div>
         </div>
         <aside className={styles.preview} aria-label="Section preview"><div key={preview} className={styles.previewScreen}>{menuOpen&&previewVideos[preview]?<video src={previewVideos[preview]} autoPlay muted loop playsInline/>:<PortfolioImage src={preview==="/playground"?playgroundPreview:`/menu-previews/${preview==="/"?"room":preview.slice(1)}.webp`} alt={`${preview==="/"?"Home":preview.slice(1)} section preview`} fill sizes="(max-width:800px) 85vw, 48vw"/>}<span/></div><div className={styles.previewCaption}><span>SECTION PREVIEW</span><strong>{preview==="/"?"Home":preview.slice(1)}</strong><p>{preview==="/cards"?"Collectible worlds · Open a pack, explore the artwork.":preview==="/covers"?"Music & artwork · Explore the cover collection.":preview==="/illustrations"?"Characters & worlds · Drift through the archive.":preview==="/collaborations"?"Shared universes · Explore selected collaborations.":preview==="/collections"?"Original NFT worlds · Meet the characters and explore the collections.":preview==="/playground"?"Stories, moving images and worlds in the making.":preview==="/contacts"?"Get in touch · Start something together.":preview==="/about"?"The artist behind the worlds.":"Return home · Choose your next world."}</p></div></aside>
+        {!mobile&&<DesktopPauseMenu open={menuOpen} activeHref={activeHref??"/"} onClose={()=>setMenuOpen(false)}/>}
         {mobile&&menuOpen&&<MobileFocusMenu activeHref={activeHref??"/"} pathname={pathname} onClose={()=>setMenuOpen(false)}/>}
       </div>
     </header>

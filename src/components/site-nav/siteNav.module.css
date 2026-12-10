@@ -81,3 +81,9 @@
 .logo .symbol{display:none;}@media(max-width:800px){.logo{width:44px;height:48px;overflow:visible;}.logo .wordmark{display:none;}.logo .symbol{display:block;width:40px;height:44px;object-fit:contain;margin:0;}.logo:hover .symbol{animation:none;}}
 
 .header[data-mobile-focus="true"] .menuContent,.header[data-mobile-focus="true"] .preview{display:none;}
+@media(min-width:801px){
+ .header[data-mobile-focus=false] .menuContent,.header[data-mobile-focus=false] .preview,.header[data-mobile-focus=false] .backdrop{display:none}
+ .header[data-mobile-focus=false] .panel{transition:opacity .45s,visibility 0s .6s}
+ .header[data-mobile-focus=false][data-menu-open=true] .panel{transition-delay:0s}
+ .header[data-mobile-focus=false] .logo,.header[data-mobile-focus=false] .menuButton{z-index:5}
+}
