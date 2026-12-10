@@ -5,7 +5,7 @@ import { useModalFocus } from "@/components/viewer-controls/useModalFocus";
 import { ViewerClose } from "@/components/viewer-controls/ViewerClose";
 
 import { PortfolioImage as Image, mediaSource } from "@/components/portfolio-image/PortfolioImage";
-import { CSSProperties, PointerEvent as ReactPointerEvent, useCallback, useEffect, useRef, useState } from "react";
+import { CSSProperties, type ReactNode, PointerEvent as ReactPointerEvent, useCallback, useEffect, useRef, useState } from "react";
 import { SiteNav } from "@/components/site-nav/SiteNav";
 import { FullscreenButton } from "@/components/fullscreen-button/FullscreenButton";
 import { Illustration, illustrations } from "@/data/illustrations";
@@ -17,13 +17,12 @@ const copies = [
   { id: "vertical", x: 0, y: 1 },
   { id: "diagonal", x: 1, y: 1 },
 ] as const;
-const planeArtIndexes = copies.map(() => [
-  ...illustrations.map((__, artIndex) => artIndex),
-  23 % illustrations.length,
-]);
 const clampLoop = (value: number, size: number) => Math.abs(value) <= size / 2 ? value : ((value + size / 2) % size + size) % size - size / 2;
 
-export function IllustrationWorld() {
+type PreviewProps={art:Illustration;index:number;total:number;onClose:()=>void;onSwitch:(direction:number)=>void};
+export function IllustrationWorld({items=illustrations,title="Illustrations",storageKey="illustration-view-v1",toolbar,renderPreview,initialSelected=null}:{items?:Illustration[];title?:string;storageKey?:string;toolbar?:ReactNode;renderPreview?:(props:PreviewProps)=>ReactNode;initialSelected?:number|null}={}) {
+ const cellCount=Math.max(48,Math.ceil(items.length/6)*6);
+ const planeArtIndexes=copies.map(()=>Array.from({length:cellCount},(_,index)=>index%items.length));
   const [view, setView] = useState<"world" | "grid">("world");
   const gridRef = useRef<HTMLDivElement>(null);
   const gridScroll = useRef(0);
@@ -41,13 +40,13 @@ export function IllustrationWorld() {
   const worldSize = useRef({ width: 2800, height: 3734 });
   const pointer = useRef({ x: 0, y: 0, lastX: 0, lastY: 0, lastTime: 0, cameraX: 0, cameraY: 0, index: -1, moved: false, active: false });
   const [dragging, setDragging] = useState(false);
-  const [selected, setSelected] = useState<number | null>(null);
+  const [selected, setSelected] = useState<number | null>(initialSelected);
   const [playMode, setPlayMode] = useState(true);
-  const selectedArt = selected === null ? null : illustrations[selected];
+  const selectedArt = selected === null ? null : items[selected];
 
   useEffect(() => {
     try {
-      const saved = JSON.parse(sessionStorage.getItem("illustration-view-v1") ?? "null");
+      const saved = JSON.parse(sessionStorage.getItem(storageKey) ?? "null");
       if (saved) {
         if (Number.isFinite(saved.x) && Number.isFinite(saved.y)) {
           current.current = { x: saved.x, y: saved.y }; target.current = { ...current.current };
@@ -58,11 +57,11 @@ export function IllustrationWorld() {
       }
     } catch { /* Storage is optional in private browsing. */ }
     const save = () => {
-      try { sessionStorage.setItem("illustration-view-v1", JSON.stringify({ ...current.current, view: viewRef.current, scroll: gridScroll.current, drift: motion.current.playMode })); } catch {}
+      try { sessionStorage.setItem(storageKey, JSON.stringify({ ...current.current, view: viewRef.current, scroll: gridScroll.current, drift: motion.current.playMode })); } catch {}
     };
     window.addEventListener("pagehide", save);
     return () => { save(); window.removeEventListener("pagehide", save); };
-  }, []);
+  }, [storageKey]);
   useEffect(() => {
     viewRef.current = view; motion.current.grid = view === "grid";
     velocity.current = { x: 0, y: 0 };
@@ -93,17 +92,17 @@ export function IllustrationWorld() {
   }, []);
 
   const switchArt = useCallback((direction: number) => {
-    setSelected((value) => value === null ? 0 : (value + direction + illustrations.length) % illustrations.length);
-  }, []);
+    setSelected((value) => value === null ? 0 : (value + direction + items.length) % items.length);
+  }, [items.length]);
 
   useEffect(() => {
     const syncWorldSize = () => {
       if (window.innerWidth <= 700) {
-        worldSize.current = { width: 760, height: 4054 };
+        worldSize.current = { width: 760, height: 4054*cellCount/48 };
       } else {
         const width = Math.max(2800, window.innerWidth + 900);
         const tileSize = (width - 324) / 6;
-        worldSize.current = { width, height: Math.ceil(432 + tileSize * 8) };
+        worldSize.current = { width, height: Math.ceil(54*(cellCount/6) + tileSize * (cellCount/6)) };
       }
       stageRef.current?.style.setProperty("--world-width", String(worldSize.current.width));
       stageRef.current?.style.setProperty("--world-height", String(worldSize.current.height));
@@ -204,11 +203,12 @@ export function IllustrationWorld() {
       reduceMotion.removeEventListener("change", syncReducedMotion);
       wakeRef.current = () => {};
     };
-  }, []);
+  }, [cellCount]);
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       if (!isPageActive()) return;
+      if ((event.target as HTMLElement).closest("textarea,input,select")) return;
       if (selected !== null) {
         if (event.key === "Escape") setSelected(null);
         if (event.key === "ArrowLeft" || event.key.toLowerCase() === "a") switchArt(-1);
@@ -260,7 +260,7 @@ export function IllustrationWorld() {
     const stage = stageRef.current;
     if (!stage) return;
     const onWheel = (event: WheelEvent) => {
-      if (selected !== null || view === "grid") return;
+      if (selected !== null || view === "grid" || (event.target as HTMLElement).closest("[data-ui]")) return;
       event.preventDefault();
       velocity.current = { x: 0, y: 0 };
       target.current.x += event.deltaX || event.deltaY * .58;
@@ -315,13 +315,13 @@ export function IllustrationWorld() {
   };
 
   return (
-    <main ref={stageRef} className={styles.stage} data-view={view} data-dragging={dragging} data-preview={selected !== null} onPointerDown={pointerDown} onPointerMove={pointerMove} onPointerUp={pointerUp} onPointerCancel={pointerUp}>
+    <main ref={stageRef} className={styles.stage} style={{"--plane-rows":cellCount/6,"--mobile-plane-rows":cellCount/3} as CSSProperties} data-view={view} data-dragging={dragging} data-preview={selected !== null} onPointerDown={pointerDown} onPointerMove={pointerMove} onPointerUp={pointerUp} onPointerCancel={pointerUp}>
       <div className={styles.ambient} aria-hidden="true" />
       <div ref={worldRef} hidden={view !== "world"} className={styles.world} aria-label="Infinite illustration world">
         {copies.map((copy, copyIndex) => (
           <div key={copy.id} ref={(node) => { planeRefs.current[copyIndex] = node; }} className={styles.plane} style={{ transform: `translate(calc(-50% + ${copy.x * 100}%), calc(-50% + ${copy.y * 100}%))` }} aria-hidden={copyIndex !== 0}>
             {planeArtIndexes[copyIndex].map((artIndex, cellIndex) => {
-              const art = illustrations[artIndex];
+              const art = items[artIndex];
               const tileKey = `${copy.id}-${cellIndex}`;
               return <ArtTile key={tileKey} tileKey={tileKey} visible={visibleTiles.has(String(artIndex))} art={art} index={artIndex} />;
             })}
@@ -329,25 +329,26 @@ export function IllustrationWorld() {
         ))}
       </div>
       {view === "grid" && <div ref={gridRef} className={styles.archiveGrid} data-ui aria-label="Illustration grid" onScroll={(event) => { gridScroll.current = event.currentTarget.scrollTop; }}>
-        <div className={styles.gridHeading}><h1>Illustrations</h1><span>{illustrations.length} original artworks</span></div>
-        <div className={styles.gridItems}>{illustrations.map((art, index) => <button type="button" key={art.id} className={styles.gridItem} onClick={() => setSelected(index)} aria-label={`Inspect ${art.title}`}>
+        <div className={styles.gridHeading}><h1>{title}</h1><span>{items.length} artworks</span></div>
+        <div className={styles.gridItems}>{items.map((art, index) => <button type="button" key={art.id} className={styles.gridItem} onClick={() => setSelected(index)} aria-label={`Inspect ${art.title}`}>
           <span className={styles.gridImage}><Image src={mediaSource(art.image)} alt={art.title} fill sizes="(max-width: 700px) 45vw, (max-width: 1100px) 30vw, 23vw" /></span>
-          <span className={styles.gridCaption}><small>{String(index + 1).padStart(2, "0")}</small><strong>{art.title}</strong><span>↗</span></span>
+          <span className={styles.gridCaption}><small>{String(index + 1).padStart(2, "0")}</small><strong>{art.title}</strong><span>{art.medium==="AI video"?"▶":"↗"}</span></span>
         </button>)}</div>
       </div>}
+      {toolbar}
       <div className={styles.viewSwitch} data-ui><button type="button" onClick={() => setView(view === "world" ? "grid" : "world")} aria-label={view === "world" ? "Switch to grid view" : "Switch to explore view"}><span aria-hidden="true">{view === "world" ? "▦" : "⊹"}</span>{view === "world" ? "Grid" : "Explore"}</button></div>
       <div className={styles.vignette} aria-hidden="true" />
 
       <div data-ui><SiteNav /></div>
 
       <div className={styles.hud} data-ui>
-        <div><span>Illustration world</span><strong ref={coordinateRef}>0000 / 0000</strong></div>
+        <div><span>{title}</span><strong ref={coordinateRef}>0000 / 0000</strong></div>
         <button type="button" data-active={playMode} onClick={() => setPlayMode((value) => !value)}><i /> {playMode ? "Drift on" : "Drift off"}</button>
       </div>
       <p className={styles.controls} data-ui><span>Drag / Scroll</span><span>Arrow keys · Next artwork</span><span>Click to inspect</span></p>
       <div data-ui><FullscreenButton /></div>
 
-      {selectedArt && <Preview art={selectedArt} index={selected!} total={illustrations.length} onClose={() => setSelected(null)} onSwitch={switchArt} />}
+      {selectedArt && (renderPreview?renderPreview({art:selectedArt,index:selected!,total:items.length,onClose:()=>setSelected(null),onSwitch:switchArt}):<Preview art={selectedArt} index={selected!} total={items.length} onClose={() => setSelected(null)} onSwitch={switchArt}/>)}
     </main>
   );
 }
@@ -356,7 +357,7 @@ function ArtTile({ art, index, tileKey, visible }: { art: Illustration; index: n
   return (
     <button className={styles.tile} type="button" data-art-index={index} data-tile-key={tileKey} style={{ "--tile-accent": art.accent } as CSSProperties} tabIndex={-1}>
       {visible && <Image src={mediaSource(art.image)} alt={art.title} fill sizes="(max-width: 700px) 238px, 420px" loading="eager" draggable="false" />}
-      <span><b>{String(index + 1).padStart(2, "0")}</b><strong>{art.title}</strong><i>{art.year}</i></span>
+      <span><b>{String(index + 1).padStart(2, "0")}</b><strong>{art.title}</strong><i>{art.medium==="AI video"?"▶ VIDEO":art.year}</i></span>
     </button>
   );
 }

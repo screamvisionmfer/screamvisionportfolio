@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
 import { SiteNav } from "@/components/site-nav/SiteNav";
 import { haptic } from "@/components/haptics/haptics";
 import styles from "./categoryHub.module.css";
@@ -13,6 +14,7 @@ export function Playground(){
   <div className={styles.ambient} aria-hidden="true"/>
   <section className={styles.hub}>
    <header className={styles.header}><h1>PLAYGROUND</h1><p className={styles.description}>Human ideas. Artificial possibilities.<span>Comics, stories and visual experiments made with AI.</span></p></header>
+   <div className={styles.chooser}>
    <a href="/playground/groy-payne-honey-and-blood" className={styles.composition} onPointerMove={event=>{if(event.pointerType!=="mouse"||matchMedia("(prefers-reduced-motion: reduce)").matches)return;const rect=event.currentTarget.getBoundingClientRect();event.currentTarget.style.setProperty("--pointer-x",`${((event.clientX-rect.left)/rect.width-.5)*12}deg`);event.currentTarget.style.setProperty("--pointer-y",`${-((event.clientY-rect.top)/rect.height-.5)*8}deg`);}} onPointerLeave={event=>{event.currentTarget.style.setProperty("--pointer-x","0deg");event.currentTarget.style.setProperty("--pointer-y","0deg");}} aria-label="Open Comics" onClick={event=>{
     if(event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
     event.preventDefault();if(entering)return;
@@ -27,6 +29,11 @@ export function Playground(){
     </span>
     <span className={styles.caption}>Comics<small>Groy Payne: Honey &amp; Blood</small></span>
    </a>
+   <Link href="/playground/memes" className={styles.memeEntry} aria-label="Explore Memes by AI">
+    <span className={styles.memePictures} aria-hidden="true"><img src="/memes/0ae1656166-preview.webp" alt=""/><img src="/memes/8a7dfe4a70-preview.webp" alt=""/></span>
+    <strong>Memes<span>by AI</span></strong><small>Bobo × Groyper</small>
+   </Link>
+   </div>
   </section>
  </main>;
 }

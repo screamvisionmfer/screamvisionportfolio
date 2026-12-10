@@ -35,3 +35,11 @@
  .composition{height:370px;min-height:300px;margin-top:20px}
  .caption{font-size:85px}
 }
+.chooser{display:grid;grid-template-columns:1fr 1fr;gap:35px;margin-top:30px}
+.chooser .composition{height:55vh;min-height:360px;margin:0}
+.chooser .caption{font-size:clamp(50px,7vw,100px)}
+.memeEntry{position:relative;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;height:55vh;min-height:360px;padding:35px;color:#c9ba90;text-decoration:none;isolation:isolate;overflow:hidden}
+.memePictures{position:absolute;inset:30px 20px 70px;z-index:-1;perspective:1000px}.memePictures img{position:absolute;width:60%;height:100%;object-fit:cover;box-shadow:0 20px 45px #0008;transition:transform .7s}.memePictures img:first-child{left:0;transform:rotate(-9deg) scale(.9);filter:brightness(.7)}.memePictures img:last-child{right:0;transform:rotate(7deg) scale(.95)}
+.memeEntry strong{font-size:clamp(50px,7vw,100px);line-height:.85;text-transform:uppercase;letter-spacing:-.07em;text-shadow:0 5px 35px #000}.memeEntry strong span{font-size:.4em;display:block;margin-top:12px;letter-spacing:-.02em}.memeEntry>small{font:11px monospace;margin-top:15px;opacity:.6}
+@media(hover:hover){.memeEntry:hover .memePictures img:first-child{transform:rotate(-12deg) translateX(-8px)}.memeEntry:hover .memePictures img:last-child{transform:rotate(3deg) translateY(-12px)}}
+@media(max-width:700px){.chooser{grid-template-columns:1fr;gap:20px}.chooser .composition,.memeEntry{height:440px;min-height:0}.chooser .caption{font-size:75px}.memeEntry strong{font-size:75px}.page{height:100dvh;overflow-y:auto}.hub{padding-bottom:50px}}
