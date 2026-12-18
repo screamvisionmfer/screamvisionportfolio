@@ -371,7 +371,15 @@ function GalleryMedia({art,paused,sizes}:{art:Illustration;paused:boolean;sizes:
   observer.observe(player);document.addEventListener("visibilitychange",sync);const stop=observePageActivity(sync);
   return()=>{observer.disconnect();document.removeEventListener("visibilitychange",sync);stop();player.pause();};
  },[art.id,paused]);
- return media.kind==="video"&&media.src?<><video ref={video} className={styles.tileVideo} src={media.src} poster={art.image} aria-label={art.title} muted loop playsInline preload="none"/>{media.youtubeId&&<span className={styles.clipBadge} aria-hidden="true">▶ YouTube</span>}</>:<Image src={mediaSource(art.image)} alt={art.title} fill sizes={sizes} loading="eager" draggable="false"/>;
+ return media.kind==="video"&&media.src?<><video ref={video} className={styles.tileVideo} src={media.src} poster={art.image} aria-label={art.title} muted loop playsInline preload="none"/>{media.youtubeId&&<>
+  <svg className={styles.clipEdge} aria-hidden="true" viewBox="0 0 100 100" preserveAspectRatio="none">
+   <rect width="100" height="100" pathLength="100" vectorEffect="non-scaling-stroke"/>
+  </svg>
+  <svg className={styles.clipBadge} viewBox="0 0 28 20" role="img" aria-label="YouTube">
+   <path fill="#ff0033" d="M27.4 3.2A3.5 3.5 0 0 0 25 .7C22.8 0 14 0 14 0S5.2 0 3 .7A3.5 3.5 0 0 0 .6 3.2C0 5.4 0 10 0 10s0 4.6.6 6.8A3.5 3.5 0 0 0 3 19.3c2.2.7 11 .7 11 .7s8.8 0 11-.7a3.5 3.5 0 0 0 2.4-2.5C28 14.6 28 10 28 10s0-4.6-.6-6.8Z"/>
+   <path fill="white" d="M11.2 5.8v8.4l7.3-4.2z"/>
+  </svg>
+ </>}</>:<Image src={mediaSource(art.image)} alt={art.title} fill sizes={sizes} loading="eager" draggable="false"/>;
 }
 
 function ArtTile({ art, index, tileKey, visible,paused }: { art: Illustration; index: number; tileKey: string; visible: boolean;paused:boolean }) {
