@@ -362,7 +362,7 @@ export function IllustrationWorld({items=illustrations,title="Illustrations",sto
 
 function GalleryMedia({art,paused,sizes}:{art:Illustration;paused:boolean;sizes:string}){
  const video=useRef<HTMLVideoElement>(null);
- const media=art as Illustration & {kind?:string;src?:string};
+ const media=art as Illustration & {youtubeId?:string;kind?:string;src?:string};
  useEffect(()=>{
   const player=video.current;if(!player)return;
   let visible=false;
@@ -371,7 +371,7 @@ function GalleryMedia({art,paused,sizes}:{art:Illustration;paused:boolean;sizes:
   observer.observe(player);document.addEventListener("visibilitychange",sync);const stop=observePageActivity(sync);
   return()=>{observer.disconnect();document.removeEventListener("visibilitychange",sync);stop();player.pause();};
  },[art.id,paused]);
- return media.kind==="video"&&media.src?<video ref={video} className={styles.tileVideo} src={media.src} poster={art.image} aria-label={art.title} muted loop playsInline preload="none"/>:<Image src={mediaSource(art.image)} alt={art.title} fill sizes={sizes} loading="eager" draggable="false"/>;
+ return media.kind==="video"&&media.src?<><video ref={video} className={styles.tileVideo} src={media.src} poster={art.image} aria-label={art.title} muted loop playsInline preload="none"/>{media.youtubeId&&<span className={styles.clipBadge} aria-hidden="true">▶ YouTube</span>}</>:<Image src={mediaSource(art.image)} alt={art.title} fill sizes={sizes} loading="eager" draggable="false"/>;
 }
 
 function ArtTile({ art, index, tileKey, visible,paused }: { art: Illustration; index: number; tileKey: string; visible: boolean;paused:boolean }) {

@@ -819,5 +819,19 @@
     "width": 1448,
     "height": 1086,
     "publicId": 66
+  },
+  {
+    "id": "OtJzB3W7o0o",
+    "youtubeId": "OtJzB3W7o0o",
+    "kind": "video",
+    "characters": [
+      "bobo",
+      "groyper"
+    ],
+    "src": "/memes/OtJzB3W7o0o.mp4",
+    "poster": "/memes/OtJzB3W7o0o.webp",
+    "width": 768,
+    "height": 432,
+    "publicId": 67
   }
 ]

@@ -159,3 +159,5 @@
 .viewSwitch .fullscreenDock{display:flex;flex:none}
 .viewSwitch .fullscreenDock button[aria-label]{position:static!important;inset:auto!important;display:grid;place-items:center;min-height:44px;width:44px;height:44px;min-width:44px;padding:0;box-sizing:border-box}
 @media(max-width:800px){.viewSwitch{right:16px;bottom:max(18px,env(safe-area-inset-bottom));gap:8px}.viewSwitch .fullscreenDock button[aria-label]{display:grid}}
+
+.clipBadge{position:absolute;left:8px;top:8px;z-index:2;background:#090909bf;color:#fff;padding:6px 9px;border-radius:5px;font:600 11px Arial;pointer-events:none}
