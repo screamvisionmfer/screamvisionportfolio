@@ -1,4 +1,5 @@
 "use client";
+import { newestFirst } from "@/data/grid-order";
 import { isPageActive, observePageActivity } from "@/components/site-nav/pageActivity";
 
 import { useModalFocus } from "@/components/viewer-controls/useModalFocus";
@@ -337,9 +338,9 @@ export function IllustrationWorld({items=illustrations,title="Illustrations",sto
       </div>
       {view === "grid" && <div ref={gridRef} className={styles.archiveGrid} data-ui aria-label="Illustration grid" onScroll={(event) => { gridScroll.current = event.currentTarget.scrollTop; }}>
         <div className={styles.gridHeading}><h1>{title}</h1><span>{items.length} artworks</span></div>
-        <div className={styles.gridItems}>{items.map((art, index) => <button type="button" key={art.id} className={styles.gridItem} onClick={() => setSelected(index)} aria-label={`Inspect ${art.title}`}>
+        <div className={styles.gridItems}>{newestFirst(items).map(({item:art,index},rank) => <button type="button" key={art.id} className={styles.gridItem} onClick={() => setSelected(index)} aria-label={`Inspect ${art.title}`}>
           <span className={styles.gridImage}><GalleryMedia art={art} paused={selected!==null} sizes="(max-width:700px) 45vw, 23vw"/></span>
-          <span className={styles.gridCaption}><small>{String(index + 1).padStart(2, "0")}</small><strong>{art.title}</strong><span>{(art.medium==="AI video"||art.medium==="Video")?"▶":"↗"}</span></span>
+          <span className={styles.gridCaption}><small>{String(rank + 1).padStart(2, "0")}</small><strong>{art.title}</strong><span>{(art.medium==="AI video"||art.medium==="Video")?"▶":"↗"}</span></span>
         </button>)}</div>
       </div>}
       {toolbar}

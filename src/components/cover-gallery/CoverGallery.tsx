@@ -1,5 +1,6 @@
 "use client";
 
+import { newestFirst } from "@/data/grid-order";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { Flip } from "gsap/Flip";
@@ -207,8 +208,8 @@ export function CoverGallery() {
       <GalleryNavigation />
       <button type="button" className={styles.layoutToggle} onClick={switchView} disabled={morphing || openingIndex !== null} aria-label={view === "rail" ? "Switch to cover grid" : "Switch to cover ribbon"}><span aria-hidden="true">{view === "rail" ? "▦" : "▥"}</span>{view === "rail" ? "Grid" : "Ribbon"}</button>
       <div className={styles.scene} aria-label="Cover art gallery">
-        {covers.map((item, index) => (
-          <CoverCard key={item.id} item={item} index={index} active={view === "rail" && index === activeIndex} positionRef={(node) => { cardRefs.current[index] = node; }} onSelect={() => openProject(index)} loading={openingIndex === index} progress={openingProgress} showProgress={showPreloader} />
+        {(view === "grid" ? newestFirst(covers) : covers.map((item,index)=>({item,index}))).map(({item,index},rank) => (
+          <CoverCard key={item.id} item={item} index={rank} active={view === "rail" && index === activeIndex} positionRef={(node) => { cardRefs.current[index] = node; }} onSelect={() => openProject(index)} loading={openingIndex === index} progress={openingProgress} showProgress={showPreloader} />
         ))}
       </div>
       <CoverInfo item={covers[activeIndex]} total={covers.length} onOpen={() => openProject(activeIndex)} />

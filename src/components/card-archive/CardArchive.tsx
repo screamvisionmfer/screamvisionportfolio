@@ -1,5 +1,6 @@
 "use client";
 
+import { newestFirst } from "@/data/grid-order";
 import { ViewerClose } from "@/components/viewer-controls/ViewerClose";
 
 import { haptic } from "@/components/haptics/haptics";
@@ -93,7 +94,7 @@ export function CardArchive() {
         {view === "rail" ? <CardRail rootRef={gallery} index={active} count={pack.cards.length} onActiveChange={setActive}>
           {pack.cards.map((card, index) => <CardSlab key={card.id} card={card} index={index} pack={pack} active={index === active} onSelect={(button) => { if (index === active) inspectCard(index, button); else setActive(index); }} />)}
         </CardRail> : <div ref={gallery} className={styles.grid} tabIndex={0} aria-label="All cards">
-          {pack.cards.map((card, index) => <div className={styles.gridSlot} key={card.id} style={{ "--arrival": `${Math.min(index, 20) * 22}ms` } as CSSProperties}>
+          {newestFirst(pack.cards).map(({item:card,index},rank) => <div className={styles.gridSlot} key={card.id} style={{ "--arrival": `${Math.min(rank, 20) * 22}ms` } as CSSProperties}>
             <CardSlab card={card} index={index} pack={pack} active={index === active} onSelect={(button) => inspectCard(index, button)} />
           </div>)}
         </div>}
