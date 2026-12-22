@@ -36,7 +36,8 @@ export function PortfolioHome(){
  useEffect(()=>{setReturning(document.documentElement.dataset.roomReturn==="true");},[]);
  const [loadProgress,setLoadProgress]=useState(0),[introStage,setIntroStage]=useState(0),[portalCount,setPortalCount]=useState(0);
  const loadedPortals=useRef(new Set<number>());
- const [bootProgress,setBootProgress]=useState(0),[bootComplete,setBootComplete]=useState(false);
+ const [bootComplete,setBootComplete]=useState(false);
+ const emblem=useRef<HTMLDivElement>(null),percent=useRef<HTMLSpanElement>(null);
  const bootTarget=useRef({ready:false,progress:0});
  const portalLoaded=(index:number)=>{if(!loadedPortals.current.has(index)){loadedPortals.current.add(index);setPortalCount(loadedPortals.current.size);}};
  const [gearTurn,setGearTurn]=useState(0);
@@ -45,11 +46,18 @@ export function PortfolioHome(){
  useEffect(()=>{bootTarget.current={ready,progress:loadProgress};},[ready,loadProgress]);
  useEffect(()=>{
   if(returning)return;
+  const reduced=matchMedia("(prefers-reduced-motion: reduce)").matches;
   const start=performance.now();let previous=start,value=0,frame=0;
   const tick=(now:number)=>{
    const delta=Math.min(64,now-previous);previous=now;
-   const target=Math.min((now-start)/2000*100,bootTarget.current.ready?100:Math.min(94,bootTarget.current.progress+8));
-   value=Math.min(target,value+delta*.065);setBootProgress(value);
+   const {ready,progress}=bootTarget.current;
+   const target=ready?100:Math.min(94,progress+8);
+   const pace=Math.min(1,(now-start)/1450);
+   const next=reduced?target:Math.min(100*(1-(1-pace)**2),value+(target-value)*(1-Math.exp(-delta/145)));
+   if(ready && next>99.5)value=100;
+   else value=next;
+   if(emblem.current)emblem.current.style.setProperty("--boot-fill",value+"%");
+   if(percent.current && percent.current.textContent!==String(Math.floor(value)))percent.current.textContent=String(Math.floor(value));
    if(value>=100){setBootComplete(true);return;}
    frame=requestAnimationFrame(tick);
   };
@@ -59,7 +67,7 @@ export function PortfolioHome(){
   if(returning){if(ready){setBootComplete(true);setIntroStage(3);}return;}
   if(!bootComplete)return;
   const reveal=setTimeout(()=>setIntroStage(1),180);
-  const timer=setTimeout(()=>setIntroStage(2),1030);
+  const timer=setTimeout(()=>setIntroStage(2),840);
   return()=>{clearTimeout(reveal);clearTimeout(timer);};
  },[bootComplete,returning,ready]);
  useEffect(()=>{
@@ -105,12 +113,16 @@ export function PortfolioHome(){
    const links=Array.from(event.currentTarget.querySelectorAll<HTMLAnchorElement>("a")),index=links.indexOf(document.activeElement as HTMLAnchorElement);
    event.preventDefault();links[(Math.max(0,index)+(event.key==="ArrowLeft"||event.key==="ArrowUp"?-1:1)+links.length)%links.length]?.focus();
   }}>{sections.map((section,index)=><WorldPortal key={section.href} {...section} index={index} motion={motion} onReady={()=>portalLoaded(index)} railActive={activePortal===index} onEnter={enter}/>)}</nav>
-  <div className={styles.bootScreen} aria-hidden={introStage>0}>
-   <div className={styles.bootEmblem} style={{"--boot-fill":`${bootProgress}%`} as React.CSSProperties}>
+  <div className={styles.bootScreen} aria-hidden={introStage>0} data-complete={bootComplete}
+   onPointerMove={event=>{
+    event.currentTarget.style.setProperty("--tilt-x",((.5-event.clientY/innerHeight)*16)+"deg");
+    event.currentTarget.style.setProperty("--tilt-y",((event.clientX/innerWidth-.5)*22)+"deg");
+   }}>
+   <div ref={emblem} className={styles.bootEmblem}>
     <Image className={styles.bootLogoBase} src="/scream-logo-loader.webp" alt="" width={360} height={209} priority unoptimized/>
     <Image className={styles.bootLogoFill} src="/scream-logo-loader.webp" alt="SCREAM VISION" width={360} height={209} priority unoptimized/>
    </div>
-   <strong className={styles.bootPercent} aria-hidden="true">{Math.floor(bootProgress)}<small>%</small></strong>
+   <strong className={styles.bootPercent} aria-hidden="true"><span ref={percent}>0</span><small>%</small></strong>
    <span className={styles.srOnly} role="status">Loading room</span>
   </div>
   {settings&&<section ref={settingsPanel} id="room-settings" className={styles.settings} data-room-settings role="dialog" aria-label="Room settings">
