@@ -76,3 +76,5 @@
 @media(prefers-reduced-motion:reduce){.projectCta,.workLinks{animation:none;}}
 
 @media(max-width:700px){.workLinks{display:grid;grid-template-columns:1fr 1fr;gap:0 20px;}}
+
+@media(max-width:600px){.dossier h1{font-size:clamp(48px,16vw,76px);margin-bottom:22px}.artistStatement{font-size:clamp(20px,5.8vw,25px);text-wrap:balance}.email{font-size:12px;overflow-wrap:anywhere}.workLinks a{font-size:12px}}

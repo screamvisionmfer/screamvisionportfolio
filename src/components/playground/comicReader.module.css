@@ -128,3 +128,8 @@
 }
 .siteHeader{position:relative;z-index:5000;flex-shrink:0}
 :global(html[data-navigation-open="true"]) .siteHeader{opacity:1!important;filter:none!important;pointer-events:auto!important}
+
+.stage[data-ready=false] canvas{opacity:0}
+
+.stage[data-ready=false]{background:url("/comics/groy-payne-01/01.webp") center / contain no-repeat}
+.loading{width:fit-content;margin:auto;padding:10px 15px;background:#090909e8;color:#eadab3;border-radius:4px}

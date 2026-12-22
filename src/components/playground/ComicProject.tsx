@@ -153,13 +153,13 @@ export function ComicProject(){
  return <main ref={page} className={styles.page} data-open={sheet>0} data-fullscreen={fullscreen} data-idle={idle} data-theatre={theatre} data-hud={hudVisible||support||zoom!==null} onPointerDownCapture={()=>{if(theatre)revealHud();}} onPointerMove={()=>{if(theatre&&performance.now()-lastHud.current>500){lastHud.current=performance.now();revealHud();}}}>
   <div className={styles.siteHeader}><SiteNav/></div><Link href="/playground" className={styles.back}>← PLAYGROUND</Link>
   <header className={styles.heading}><h1>GROY PAYNE<span>Honey &amp; Blood</span></h1><p><b>ISSUE 01</b><span>NOVEMBER 2026</span></p></header>
-  <div className={styles.stage} ref={host} aria-label="Click to turn pages, drag to rotate, scroll to zoom toward cursor."
+  <div className={styles.stage} data-ready={ready || failed} ref={host} aria-label="Click to turn pages, drag to rotate, scroll to zoom toward cursor."
    onPointerDown={e=>{if(idle||(theatre&&!hudVisible)){clickStart.current=null;return;}if(e.button===0)clickStart.current={x:e.clientX,y:e.clientY,time:performance.now()};}}
    onPointerCancel={()=>{clickStart.current=null;}}
    onPointerUp={e=>{const start=clickStart.current;clickStart.current=null;if(!start||Math.hypot(e.clientX-start.x,e.clientY-start.y)>6||performance.now()-start.time>600)return;
     const rect=e.currentTarget.getBoundingClientRect();change(sheet===0?1:sheet===15?-1:e.clientX<rect.left+rect.width/2?-1:1);
    }}/>
-  {!ready&&!failed&&<p className={styles.loading}>Opening comic…</p>}
+  {!ready&&!failed&&<p className={styles.loading} role="status">Opening comic…</p>}
   {failed&&<div className={styles.fallback}><img src={image(right)} alt={`Comic page ${right}`}/></div>}
   <nav className={styles.controls} aria-label="Comic pages">
    <button onClick={()=>change(-1)} disabled={sheet===0} aria-label="Previous page"><ControlIcon kind="left"/></button>

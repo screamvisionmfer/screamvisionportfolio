@@ -261,3 +261,5 @@ html[data-scene-journey="menu-arrive"] .routeCurtain[data-phase="in"]{animation-
 
 /* Keep mobile artwork compact without shrinking labels or swipe targets. */
 @media(max-width:600px){.world[data-position] .portalArt{transform:translateZ(4px) scale(.8);transform-origin:center center;}.world[data-position="playground"] .coverPlane{width:50%;left:25%;top:-10%;}.world[data-position="playground"] .portalArt{aspect-ratio:1.45;}}
+
+@media(max-width:600px){.world[data-position] .portalLabel>span{white-space:normal;text-wrap:balance;font-size:10px;line-height:1.35;letter-spacing:.075em;color:#c1b59c}.railHint span{letter-spacing:.1em}}

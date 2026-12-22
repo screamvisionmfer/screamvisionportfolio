@@ -23,3 +23,12 @@
 @media(min-width:761px){.card{max-width:none;background:#080b0c;min-height:100svh;}.hero{position:fixed;left:0;top:0;width:58vw;height:100svh;overflow:hidden;}.city{object-position:48% center;}.heroShade{background:linear-gradient(90deg,#080b0c22,transparent 35%,#080b0c 100%),linear-gradient(0deg,#080b0c,transparent 30%,transparent 75%,#080b0c99),radial-gradient(ellipse at 50% 50%,transparent 30%,#080b0c99);}.portrait{width:96%;height:84%;left:49%;bottom:3%;}.heroLabel{left:6vw;bottom:6vh;}.body{position:relative;margin-left:54vw;width:46vw;max-width:740px;padding:145px clamp(32px,4vw,80px) 30px 20px;}.identity{text-align:left;margin:0 0 30px;}.identity>p:first-child{justify-content:flex-start;}.identity h1{font-size:clamp(56px,6vw,92px);}.identity>span{font-size:21px;}.identity .bio{font-size:14px;}.primaryLinks a{min-height:130px;}.primaryLinks strong{font-size:16px;}.primaryLinks small{font-size:11px;}.copyEmail span{font-size:12px;}.socials a{font-size:10px;}.utilities a,.utilities button{font-size:10px;}.work a{min-height:130px;}.work a:last-child:nth-child(odd){grid-column:1/-1;}.tiltButton{margin-left:0;}.toast{left:76vw;}}
 @media(max-width:760px){.hero{height:355px;}.portrait{height:88%;width:100%;}.heroLabel{bottom:18px;}.identity{margin-top:0;}}
 @media(pointer:fine){.tiltButton{display:none;}}
+
+@media(max-width:700px){
+ .heroLabel{font-size:10px;opacity:.85}
+ .identity>p:first-child{font-size:10px}
+ .identity .bio{color:#b4aa92;font-size:14px}
+ .primaryLinks small{font-size:11px;line-height:1.4}
+ .utilities a,.utilities button{font-size:10px}
+ .primaryLinks a:active,.socials a:active{transform:scale(.975)}
+}
