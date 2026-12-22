@@ -6,7 +6,7 @@ import { useModalFocus } from "@/components/viewer-controls/useModalFocus";
 import { ViewerClose } from "@/components/viewer-controls/ViewerClose";
 
 import { PortfolioImage as Image, mediaSource } from "@/components/portfolio-image/PortfolioImage";
-import { CSSProperties, type ReactNode, PointerEvent as ReactPointerEvent, useCallback, useEffect, useRef, useState } from "react";
+import { CSSProperties, type ReactNode, PointerEvent as ReactPointerEvent, useCallback, useMemo, useEffect, useRef, useState } from "react";
 import { SiteNav } from "@/components/site-nav/SiteNav";
 import { FullscreenButton } from "@/components/fullscreen-button/FullscreenButton";
 import { Illustration, illustrations } from "@/data/illustrations";
@@ -20,7 +20,7 @@ const copies = [
 ] as const;
 const clampLoop = (value: number, size: number) => Math.abs(value) <= size / 2 ? value : ((value + size / 2) % size + size) % size - size / 2;
 
-type PreviewProps={art:Illustration;index:number;total:number;onClose:()=>void;onSwitch:(direction:number)=>void};
+type PreviewProps={previousIndex:number;nextIndex:number;art:Illustration;index:number;total:number;onClose:()=>void;onSwitch:(direction:number)=>void};
 export function IllustrationWorld({items=illustrations,title="Illustrations",storageKey="illustration-view-v1",toolbar,renderPreview,initialSelected=null}:{items?:Illustration[];title?:string;storageKey?:string;toolbar?:ReactNode;renderPreview?:(props:PreviewProps)=>ReactNode;initialSelected?:number|null}={}) {
  const cellCount=Math.max(48,Math.ceil(items.length/6)*6);
  const planeArtIndexes=copies.map(()=>Array.from({length:cellCount},(_,index)=>index%items.length));
@@ -92,15 +92,26 @@ export function IllustrationWorld({items=illustrations,title="Illustrations",sto
     return () => observer.disconnect();
   }, []);
 
+  const grid = useMemo(() => newestFirst(items), [items]);
+  const order = useMemo(() => view === "grid" ? grid.map(entry => entry.index) : items.map((_,i)=>i), [grid,items,view]);
+  const position = selected === null ? 0 : order.indexOf(selected);
+  const pending = useRef<number | null>(null);
   const switchRequest=useRef(0);
+  const closePreview = useCallback(() => {
+    switchRequest.current++;
+    pending.current = null;
+    setSelected(null);
+  }, []);
   const switchArt = useCallback((direction: number) => {
-    const next=selected===null?0:(selected+direction+items.length)%items.length;
+    const destination = ((pending.current ?? position) + direction + order.length) % order.length;
+    pending.current = destination;
+    const next = order[destination];
     const request=++switchRequest.current;
     const candidate=items[next] as Illustration & {kind?:string;src?:string};
     const image=new window.Image();
     image.src=candidate.kind==="image"&&candidate.src?candidate.src:mediaSource(candidate.image,1600);
-    void image.decode().catch(()=>{}).then(()=>{if(request===switchRequest.current)setSelected(next);});
-  }, [items,selected]);
+    void image.decode().catch(()=>{}).then(()=>{if(request===switchRequest.current){pending.current=null;setSelected(next);}});
+  }, [items,order,position]);
 
   useEffect(() => {
     const syncWorldSize = () => {
@@ -218,7 +229,7 @@ export function IllustrationWorld({items=illustrations,title="Illustrations",sto
       if (!isPageActive()) return;
       if ((event.target as HTMLElement).closest("textarea,input,select")) return;
       if (selected !== null) {
-        if (event.key === "Escape") {switchRequest.current++;setSelected(null);}
+        if (event.key === "Escape") closePreview();
         if (event.key === "ArrowLeft" || event.key.toLowerCase() === "a") switchArt(-1);
         if (event.key === "ArrowRight" || event.key.toLowerCase() === "d") switchArt(1);
         return;
@@ -262,7 +273,7 @@ export function IllustrationWorld({items=illustrations,title="Illustrations",sto
     return () => {
       window.removeEventListener("keydown", onKey);
     };
-  }, [selected, switchArt, view]);
+  }, [selected, switchArt, view, closePreview]);
 
   useEffect(() => {
     const stage = stageRef.current;
@@ -338,7 +349,7 @@ export function IllustrationWorld({items=illustrations,title="Illustrations",sto
       </div>
       {view === "grid" && <div ref={gridRef} className={styles.archiveGrid} data-ui aria-label="Illustration grid" onScroll={(event) => { gridScroll.current = event.currentTarget.scrollTop; }}>
         <div className={styles.gridHeading}><h1>{title}</h1><span>{items.length} artworks</span></div>
-        <div className={styles.gridItems}>{newestFirst(items).map(({item:art,index},rank) => <div key={art.id} className={styles.gridCell}><button type="button" className={styles.gridItem} onClick={() => setSelected(index)} aria-label={`Inspect ${art.title}`}>
+        <div className={styles.gridItems}>{grid.map(({item:art,index},rank) => <div key={art.id} className={styles.gridCell}><button type="button" className={styles.gridItem} onClick={() => setSelected(index)} aria-label={`Inspect ${art.title}`}>
           <span className={styles.gridImage}><GalleryMedia art={art} paused={selected!==null} sizes="(max-width:700px) 45vw, 23vw"/></span>
           <span className={styles.gridCaption}><small>{String(rank + 1).padStart(2, "0")}</small><strong>{art.title}</strong><span>{(art.medium==="AI video"||art.medium==="Video")?"▶":"↗"}</span></span>
         </button><ClipLink art={art}/></div>)}</div>
@@ -355,7 +366,11 @@ export function IllustrationWorld({items=illustrations,title="Illustrations",sto
       </div>
       <p className={styles.controls} data-ui><span>Drag / Scroll</span><span>Arrow keys · Next artwork</span><span>Click to inspect</span></p>
 
-      {selectedArt && (renderPreview?renderPreview({art:selectedArt,index:selected!,total:items.length,onClose:()=>{switchRequest.current++;setSelected(null);},onSwitch:switchArt}):<Preview art={selectedArt} index={selected!} total={items.length} onClose={() => {switchRequest.current++;setSelected(null);}} onSwitch={switchArt}/>)}
+      {selectedArt && (renderPreview ? renderPreview({
+        art:selectedArt, index:position, total:items.length, onClose:closePreview, onSwitch:switchArt,
+        previousIndex:order[(position+order.length-1)%order.length],
+        nextIndex:order[(position+1)%order.length],
+      }) : <Preview art={selectedArt} index={position} total={items.length} onClose={closePreview} onSwitch={switchArt}/>)}
     </main>
   );
 }

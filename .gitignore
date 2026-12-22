@@ -13,3 +13,7 @@ codex skills/
 # Local full-quality media archive.
 assets/originals/
 artifacts/media-tools/
+
+# Project-local design tools
+/.agents/skills/
+/skills-lock.json
