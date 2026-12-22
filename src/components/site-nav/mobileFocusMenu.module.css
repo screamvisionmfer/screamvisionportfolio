@@ -8,3 +8,7 @@
 @media(max-height:740px){.root{padding-top:85px;padding-bottom:max(16px,env(safe-area-inset-bottom));}.caption{min-height:190px;padding-bottom:20px;}.visual{height:330px;}.root .links a{min-height:42px;}.root .utilities{padding-top:16px;}}
 @media(max-height:640px){.root{padding-top:77px;}.caption{min-height:150px;padding-top:20px;padding-bottom:15px;}.caption h2{font-size:30px;margin-bottom:10px;}.caption p{margin-bottom:10px;}.visual{height:285px;}.root .links a{min-height:40px;}.root .links a>span{font-size:21px;}.root .utilities{padding-top:12px;}}
 @media(prefers-reduced-motion:reduce){.root *{animation:none!important;transition:none!important;}}
+@media (prefers-reduced-motion:no-preference) {
+ .links a>span,.utilities a {transform-origin:left center;transition:scale .18s ease-out,color .18s ease-out}
+ .links a:active>span,.utilities a:active {scale:.96;color:#ffe7ab;transition-duration:.07s}
+}

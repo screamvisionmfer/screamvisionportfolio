@@ -1,4 +1,5 @@
 "use client";
+import { useArtSwipe } from "@/components/viewer-controls/useArtSwipe";
 import { newestFirst } from "@/data/grid-order";
 import { isPageActive, observePageActivity } from "@/components/site-nav/pageActivity";
 
@@ -412,10 +413,10 @@ function ArtTile({ art, index, tileKey, visible,paused }: { art: Illustration; i
 
 function Preview({ art, index, total, onClose, onSwitch }: { art: Illustration; index: number; total: number; onClose: () => void; onSwitch: (direction: number) => void }) {
   const modal = useModalFocus<HTMLElement>(true);
-  const swipe=useRef<{x:number;y:number}|null>(null);
+  const swipe=useArtSwipe(index,onSwitch);
   return (
-    <section ref={modal} role="dialog" aria-modal="true" tabIndex={-1} className={styles.preview} onTouchStart={e=>{swipe.current={x:e.touches[0].clientX,y:e.touches[0].clientY};}} onTouchEnd={e=>{const start=swipe.current;swipe.current=null;if(!start)return;const dx=e.changedTouches[0].clientX-start.x,dy=e.changedTouches[0].clientY-start.y;if(Math.abs(dx)>55&&Math.abs(dx)>Math.abs(dy)){e.preventDefault();onSwitch(dx<0?1:-1);}}} style={{ "--preview-accent": art.accent } as CSSProperties} data-ui aria-label={`${art.title} full preview`}>
-      <div className={styles.previewImage}><Image src={mediaSource(art.image,1600)} alt={art.title} fill sizes="90vw" priority draggable="false" unoptimized /></div>
+    <section ref={modal} role="dialog" aria-modal="true" tabIndex={-1} className={styles.preview} {...swipe.handlers} style={{ "--preview-accent": art.accent } as CSSProperties} data-ui aria-label={`${art.title} full preview`}>
+      <div className={styles.previewImage} ref={swipe.media}><Image src={mediaSource(art.image,1600)} alt={art.title} fill sizes="90vw" priority draggable="false" unoptimized /></div>
       <div className={styles.previewInfo}>
         <span>{String(index + 1).padStart(2, "0")} / {String(total).padStart(2, "0")}</span>
         <h1>{art.title}</h1>

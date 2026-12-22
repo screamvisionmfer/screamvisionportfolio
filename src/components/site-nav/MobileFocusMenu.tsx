@@ -47,14 +47,15 @@ export function MobileFocusMenu({activeHref,pathname,onClose}:{activeHref:string
   let scheduled=false;
   const finish=(loaded:boolean)=>{
    if(request.current!==token)return;
+   if(scheduled)return;
    if(loaded&&src!==current.current){const previous=current.current;current.current=src;setFrame({src,previous});}
-   if(scheduled)return;scheduled=true;if(timeout.current)clearTimeout(timeout.current);
-   hold.current=setTimeout(()=>{if(request.current!==token)return;setCommitted(true);window.dispatchEvent(new CustomEvent("portfolio:menu-navigate",{detail:href}));},600);
+   scheduled=true;if(timeout.current)clearTimeout(timeout.current);
+   hold.current=setTimeout(()=>{if(request.current!==token)return;setCommitted(true);window.dispatchEvent(new CustomEvent("portfolio:menu-navigate",{detail:href}));},420);
   };
   if(src===current.current){finish(true);return;}
   const image=new window.Image();loading.current=image;image.decoding="async";
   image.onload=()=>{void image.decode().catch(()=>{}).then(()=>finish(true));};image.onerror=()=>finish(false);image.src=src;
-  timeout.current=setTimeout(()=>finish(false),350);
+  timeout.current=setTimeout(()=>finish(false),220);
  };
  return <div className={styles.root} role="dialog" aria-modal="true" aria-label="World select" data-pending={pending} data-committed={committed}>
   <div className={styles.visual} aria-hidden="true">{frame.previous&&<Image src={frame.previous} alt="" fill sizes="100vw" unoptimized/>}<div key={frame.src} className={styles.incoming}><Image src={frame.src} alt="" fill sizes="100vw" unoptimized priority/></div><span/></div>

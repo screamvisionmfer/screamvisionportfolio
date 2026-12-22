@@ -264,6 +264,7 @@ export function ProjectGallery({ project }: { project: CoverProject }) {
     dragActive.current = false;
     setDragging(false);
     setDragX(0);
+    if (Math.abs(event.clientY - dragStartY.current) > Math.max(8, Math.abs(distance))) { pendingAsset.current = null; return; }
     if (Math.abs(distance) > 55) move(distance < 0 ? 1 : -1);
     else if (Math.abs(distance) < 9 && pendingAsset.current !== null) {
       if (pendingAsset.current === active) openAsset(pendingAsset.current);

@@ -1,4 +1,5 @@
 "use client";
+import { useArtSwipe } from "@/components/viewer-controls/useArtSwipe";
 import { useRef, useState, useEffect } from "react";
 import { DistortionWave, type DistortionWaveHandle } from "distortion-waves";
 import Link from "next/link";
@@ -11,7 +12,8 @@ import styles from "./memeGallery.module.css";
 
 function MemePreview({art,index,total,onClose,onSwitch,previous,next}:{art:Illustration;index:number;total:number;onClose:()=>void;onSwitch:(n:number)=>void;previous:Meme;next:Meme}){
  const meme=memes.find(item=>item.id===art.id)!;
- const ref=useModalFocus<HTMLElement>(true),video=useRef<HTMLVideoElement>(null),swipe=useRef<number|null>(null);
+ const ref=useModalFocus<HTMLElement>(true),video=useRef<HTMLVideoElement>(null);
+ const swipe=useArtSwipe(index,onSwitch);
  const [sharing,setSharing]=useState(false),[text,setText]=useState(memeText(meme)),[copied,setCopied]=useState(false),[sound,setSound]=useState(false),[hoverSound,setHoverSound]=useState(false);
  const copyWave=useRef<DistortionWaveHandle>(null),copyButton=useRef<HTMLButtonElement>(null);
  const shareRef=useModalFocus<HTMLDivElement>(sharing);
@@ -23,9 +25,9 @@ function MemePreview({art,index,total,onClose,onSwitch,previous,next}:{art:Illus
  const audio=(enabled:boolean)=>{const player=video.current;if(!player)return;player.muted=!enabled;void player.play().catch(()=>{player.muted=true;setHoverSound(false);setSound(false);void player.play().catch(()=>{});});};
  return <section ref={ref} className={styles.preview} role="dialog" aria-modal="true" aria-label={meme.title} data-ui onKeyDown={e=>{if(e.key==="Escape"){e.stopPropagation();if(sharing)setSharing(false);else onClose();}}}>
   <ViewerClose onClose={onClose}/>
-  <div className={styles.mediaRail} onTouchStart={e=>{if(e.touches.length===1)swipe.current=e.touches[0].clientX;}} onTouchEnd={e=>{if(swipe.current===null)return;const dx=e.changedTouches[0].clientX-swipe.current;swipe.current=null;if(Math.abs(dx)>55){e.preventDefault();onSwitch(dx<0?1:-1);}}}>
+  <div className={styles.mediaRail} {...swipe.handlers}>
    <button className={styles.neighbor} aria-label="Previous meme" onClick={()=>onSwitch(-1)}><img src={previous.poster} alt=""/><span>←</span></button>
-   <div className={styles.media} key={meme.id} onPointerEnter={e=>{if(e.pointerType==="mouse"){setHoverSound(true);audio(true);}}} onPointerLeave={()=>{setHoverSound(false);audio(sound);}}>
+   <div className={styles.media} ref={swipe.media} key={meme.id} onPointerEnter={e=>{if(e.pointerType==="mouse"){setHoverSound(true);audio(true);}}} onPointerLeave={()=>{setHoverSound(false);audio(sound);}}>
     {youtube?<iframe className={styles.player} title={meme.title} src={`https://www.youtube-nocookie.com/embed/${meme.youtubeId}?autoplay=1&mute=1&playsinline=1`} allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowFullScreen referrerPolicy="strict-origin-when-cross-origin"/>:meme.kind==="video"?<video ref={video} src={meme.src} poster={meme.poster} muted={!(sound||hoverSound)} loop autoPlay playsInline preload="metadata"/>:<img src={meme.src} alt={meme.title}/>}
     {!youtube&&meme.kind==="video"&&<button className={styles.sound} aria-label={sound?"Mute video":"Enable sound"} aria-pressed={sound} onClick={()=>{setSound(!sound);audio(!sound);}}>{sound?"SOUND ON":"SOUND OFF"}</button>}
    </div>

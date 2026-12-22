@@ -35,7 +35,7 @@ export function RoomArrival(){
   if(previous.current===pathname)return;
   const returning=pathname==="/",fromMenu=menuJourney.current;menuJourney.current=false;previous.current=pathname;busy.current=false;document.documentElement.dataset.roomReturn=returning?"true":"false";document.documentElement.dataset.sceneJourney=fromMenu?"menu-arrive":returning?"return":"arrive";
   if(timer.current)clearTimeout(timer.current);
-  if(matchMedia("(prefers-reduced-motion: reduce)").matches){setPhase("idle");return;}
+  if(matchMedia("(prefers-reduced-motion: reduce)").matches){delete document.documentElement.dataset.sceneJourney;setPhase("idle");return;}
   setPhase("in");timer.current=setTimeout(()=>{setPhase("idle");delete document.documentElement.dataset.sceneJourney;},fromMenu?350:550);
  },[pathname]);
  return phase!=="idle"?<div className={styles.routeCurtain} data-phase={phase} aria-hidden="true"/>:null;
